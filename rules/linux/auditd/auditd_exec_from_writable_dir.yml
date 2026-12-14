@@ -1,0 +1,39 @@
+title: Binary Executed from a World-Writable or User-Local Directory
+id: 0ce43f55-1e3b-445a-b510-1bf6ea406bdd
+status: test
+description: |
+  A program run from /tmp, /dev/shm, /var/tmp, /run/shm or ~/.local/bin. Droppers and IoT
+  bots (white-scars' Akuma Mirai sample) stage there because any user can write to it.
+  Ported from white-scars rule 100906. Needs audit key mal_exec (execve by the watched user).
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+  - https://attack.mitre.org/techniques/T1036/005/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.execution
+  - attack.stealth
+  - attack.t1204.002
+  - attack.t1036.005
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection_key:
+    key: mal_exec
+  selection_path_tmp:
+    exe|startswith:
+      - /tmp/
+      - /dev/shm/
+      - /var/tmp/
+      - /run/shm/
+  selection_path_local:
+    exe|contains: /.local/bin/
+  condition: selection_key and 1 of selection_path_*
+falsepositives:
+  - pipx/pip --user installs that put real tools in ~/.local/bin
+  - Installers that unpack and run helpers from /tmp
+level: high
+wazuh:
+  id: 101108
+  description: binary executed from a world-writable or user dir, $(audit.exe)

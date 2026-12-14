@@ -1,0 +1,117 @@
+<!--
+  sigismund-detection-engineering: GENERATED FILE, do not edit by hand.
+  Source of truth: rules/**/*.yml (Sigma). Rebuild with:  python -m sigismund build
+  Author: @alex_mh (TrifoldPathSec)
+  Rule ids 101100-101199 are reserved for sigismund.
+-->
+<group name="sigismund,sigma,">
+  <rule id="101100" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_cred_shadow$)</field>
+    <field name="audit.exe" type="pcre2">(?i:^.*/cat$)|(?i:^.*/less$)|(?i:^.*/more$)|(?i:^.*/head$)|(?i:^.*/tail$)|(?i:^.*/cp$)|(?i:^.*/dd$)|(?i:^.*/sort$)|(?i:^.*/awk$)|(?i:^.*/sed$)|(?i:^.*/grep$)|(?i:^.*/strings$)|(?i:^.*/vi$)|(?i:^.*/vim$)|(?i:^.*/nano$)|(?i:^.*/cut$)|(?i:^.*/xxd$)</field>
+    <description>sigismund: credential file $(audit.file.name) read by $(audit.exe)</description>
+    <mitre>
+      <id>T1003.008</id>
+    </mitre>
+    <group>sigma,credential_access,</group>
+    <!-- sigma id 5be08fee-9517-4f52-a377-8ed95f08440b | auditd_shadow_read_by_file_tool.yml -->
+  </rule>
+  <rule id="101101" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_cred_sshkey$)</field>
+    <field name="audit.exe" type="pcre2">(?i:^.*/cat$)|(?i:^.*/less$)|(?i:^.*/more$)|(?i:^.*/head$)|(?i:^.*/tail$)|(?i:^.*/cp$)|(?i:^.*/dd$)|(?i:^.*/sort$)|(?i:^.*/awk$)|(?i:^.*/sed$)|(?i:^.*/grep$)|(?i:^.*/strings$)|(?i:^.*/vi$)|(?i:^.*/vim$)|(?i:^.*/nano$)|(?i:^.*/scp$)|(?i:^.*/tar$)</field>
+    <description>sigismund: private key material read by $(audit.exe)</description>
+    <mitre>
+      <id>T1552.004</id>
+    </mitre>
+    <group>sigma,credential_access,</group>
+    <!-- sigma id 1e0c3948-bfe7-4e7f-b09a-337c81997232 | auditd_ssh_private_key_read.yml -->
+  </rule>
+  <rule id="101102" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_log_clear$)</field>
+    <field name="audit.exe" type="pcre2" negate="yes">(?:rsyslogd$|/systemd$|systemd-journald$|logrotate$)</field>
+    <description>sigismund: system log $(audit.file.name) opened for write/cleared by $(audit.exe)</description>
+    <mitre>
+      <id>T1070.002</id>
+    </mitre>
+    <group>sigma,defense_impairment,</group>
+    <!-- sigma id 14cae270-916e-4339-b0f2-e4e874d1702c | auditd_system_log_cleared.yml -->
+  </rule>
+  <rule id="101103" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_audit_tamper$)</field>
+    <description>sigismund: audit subsystem tampering, $(audit.exe) touched the audit config/tooling</description>
+    <mitre>
+      <id>T1562.012</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>sigma,defense_impairment,</group>
+    <!-- sigma id e06d902e-6c2f-4c89-9813-04445ac208ca | auditd_audit_subsystem_tamper.yml -->
+  </rule>
+  <rule id="101104" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_hist_clear$)</field>
+    <description>sigismund: shell history file written/cleared by $(audit.exe)</description>
+    <mitre>
+      <id>T1070.003</id>
+    </mitre>
+    <group>sigma,stealth,</group>
+    <!-- sigma id 1976c256-e130-465f-94e6-5e579eb1750c | auditd_shell_history_cleared.yml -->
+  </rule>
+  <rule id="101105" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_persist_sshkey$)</field>
+    <description>sigismund: SSH authorized_keys modified by $(audit.exe)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id beaa79b2-7bf1-4297-b67e-5f36b762386b | auditd_ssh_authorized_keys_modified.yml -->
+  </rule>
+  <rule id="101106" level="7">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_persist_shellcfg$)</field>
+    <field name="audit.exe" type="pcre2" negate="yes">(?i:^.*/dpkg$)|(?i:^.*/apt$)|(?i:^.*/unattended-upgrade$)</field>
+    <description>sigismund: Shell Profile or Login Script Modified</description>
+    <mitre>
+      <id>T1546.004</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id e793a8ae-3190-4701-ad61-18fbb46e09f7 | auditd_shell_profile_modified.yml -->
+  </rule>
+  <rule id="101107" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_disc_account$)</field>
+    <description>sigismund: local account discovery, $(audit.exe) run by uid $(audit.euid)</description>
+    <mitre>
+      <id>T1087.001</id>
+    </mitre>
+    <group>sigma,discovery,</group>
+    <!-- sigma id 2f0fddff-ac07-40f4-95b7-447e4f9c80f2 | auditd_local_account_discovery.yml -->
+  </rule>
+  <rule id="101108" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_exec$)</field>
+    <field name="audit.exe" type="pcre2">(?i:^/tmp/.*$)|(?i:^/dev/shm/.*$)|(?i:^/var/tmp/.*$)|(?i:^/run/shm/.*$)|(?i:^.*/\.local/bin/.*$)</field>
+    <description>sigismund: binary executed from a world-writable or user dir, $(audit.exe)</description>
+    <mitre>
+      <id>T1204.002</id>
+      <id>T1036.005</id>
+    </mitre>
+    <group>sigma,execution,stealth,</group>
+    <!-- sigma id 0ce43f55-1e3b-445a-b510-1bf6ea406bdd | auditd_exec_from_writable_dir.yml -->
+  </rule>
+  <rule id="101109" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
+    <field name="audit.file.name" type="pcre2">(?i:^.*\.service$)</field>
+    <field name="audit.exe" type="pcre2">(?i:^/tmp/.*$)|(?i:^/dev/shm/.*$)|(?i:^/var/tmp/.*$)|(?i:^/run/shm/.*$)|(?i:^.*/\.local/bin/.*$)</field>
+    <description>sigismund: systemd unit $(audit.file.name) written by temp-dir binary $(audit.exe)</description>
+    <mitre>
+      <id>T1543.002</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id b4b931e0-d762-4087-9983-382fbab87bbb | auditd_systemd_unit_written_by_temp_binary.yml -->
+  </rule>
+</group>

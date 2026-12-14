@@ -1,0 +1,29 @@
+title: SSH authorized_keys Modified
+id: beaa79b2-7bf1-4297-b67e-5f36b762386b
+status: test
+description: |
+  An authorized_keys file written or replaced: the classic way to keep SSH access after the
+  first foothold.
+  Ported from iron-warriors rule 101014. Needs audit key iw_persist_sshkey.
+references:
+  - https://attack.mitre.org/techniques/T1098/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_persist_sshkey
+  condition: selection
+falsepositives:
+  - ssh-copy-id or configuration management adding a known key
+level: high
+wazuh:
+  id: 101105
+  level: 8
+  description: SSH authorized_keys modified by $(audit.exe)

@@ -1,0 +1,8 @@
+true_positives:
+  - description: whoami
+    event: {key: iw_disc_account, exe: /usr/bin/whoami, euid: "1000"}
+  - description: id
+    event: {key: iw_disc_account, exe: /usr/bin/id, euid: "0"}
+true_negatives:
+  - description: uname is system discovery, not account discovery
+    event: {key: iw_disc_system, exe: /usr/bin/uname, euid: "1000"}

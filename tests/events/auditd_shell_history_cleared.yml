@@ -1,0 +1,8 @@
+true_positives:
+  - description: cat /dev/null > ~/.bash_history (opened by bash itself)
+    event: {key: iw_hist_clear, exe: /usr/bin/bash, name: /home/analyst/.bash_history}
+  - description: rm of root's history
+    event: {key: iw_hist_clear, exe: /usr/bin/rm, name: /root/.bash_history}
+true_negatives:
+  - description: same file touched under a different key (white-scars persistence watch)
+    event: {key: mal_persist, exe: /usr/bin/bash, name: /home/analyst/.bashrc}

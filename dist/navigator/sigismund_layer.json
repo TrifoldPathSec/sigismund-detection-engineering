@@ -1,0 +1,93 @@
+{
+  "name": "sigismund detection coverage",
+  "description": "Generated from Sigma rule tags. Score: 1 experimental, 2 test, 3 stable.",
+  "domain": "enterprise-attack",
+  "versions": {
+    "layer": "4.5",
+    "navigator": "5.1"
+  },
+  "sorting": 3,
+  "gradient": {
+    "colors": [
+      "#fde68a",
+      "#60a5fa",
+      "#1e3a8a"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  },
+  "techniques": [
+    {
+      "techniqueID": "T1003.008",
+      "score": 2,
+      "comment": "Shadow File Read by a File-Reading Tool (auditd_shadow_read_by_file_tool.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1036.005",
+      "score": 2,
+      "comment": "Binary Executed from a World-Writable or User-Local Directory (auditd_exec_from_writable_dir.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.003",
+      "score": 2,
+      "comment": "Shell History File Cleared or Overwritten (auditd_shell_history_cleared.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1087.001",
+      "score": 2,
+      "comment": "Local Account Discovery Tool Executed (auditd_local_account_discovery.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.004",
+      "score": 2,
+      "comment": "SSH authorized_keys Modified (auditd_ssh_authorized_keys_modified.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1204.002",
+      "score": 2,
+      "comment": "Binary Executed from a World-Writable or User-Local Directory (auditd_exec_from_writable_dir.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543.002",
+      "score": 2,
+      "comment": "Systemd Unit Written by a Binary Running from a Temp or User Directory (auditd_systemd_unit_written_by_temp_binary.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1546.004",
+      "score": 2,
+      "comment": "Shell Profile or Login Script Modified (auditd_shell_profile_modified.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.004",
+      "score": 2,
+      "comment": "SSH Private Key Read by a File-Reading or Copy Tool (auditd_ssh_private_key_read.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1685",
+      "score": 2,
+      "comment": "Linux Audit Subsystem Tampering (auditd_audit_subsystem_tamper.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1685.004",
+      "score": 2,
+      "comment": "Linux Audit Subsystem Tampering (auditd_audit_subsystem_tamper.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1685.006",
+      "score": 2,
+      "comment": "System Log Opened for Write or Cleared by a Non-Logging Process (auditd_system_log_cleared.yml)",
+      "enabled": true
+    }
+  ]
+}

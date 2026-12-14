@@ -1,0 +1,16 @@
+true_positives:
+  - description: Akuma sample run from /tmp
+    event: {key: mal_exec, exe: /tmp/akuma.arm7, comm: akuma.arm7}
+  - description: self-copy run from ~/.local/bin
+    event: {key: mal_exec, exe: /home/detonate/.local/bin/systemd-network-helper, comm: systemd-netw}
+  - description: payload in /dev/shm
+    event: {key: mal_exec, exe: /dev/shm/.x, comm: .x}
+  - description: uppercase path still matches (Sigma strings are case-insensitive)
+    event: {key: mal_exec, exe: /TMP/Loader, comm: Loader}
+true_negatives:
+  - description: normal binary from /usr/bin
+    event: {key: mal_exec, exe: /usr/bin/ls, comm: ls}
+  - description: path that only contains 'tmp' somewhere else
+    event: {key: mal_exec, exe: /opt/tmpwatch/bin/tmpwatch, comm: tmpwatch}
+  - description: /tmp binary but a different audit key
+    event: {key: mal_net, exe: /tmp/akuma.arm7, comm: akuma.arm7}

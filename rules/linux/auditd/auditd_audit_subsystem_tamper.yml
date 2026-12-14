@@ -1,0 +1,31 @@
+title: Linux Audit Subsystem Tampering
+id: e06d902e-6c2f-4c89-9813-04445ac208ca
+status: test
+description: |
+  auditctl executed, or a file under /etc/audit/ written. Both are how an attacker turns
+  auditing off (auditctl -e 0, auditctl -D) or edits the rules so their actions stop being
+  recorded.
+  Ported from iron-warriors rule 101008. Needs audit key iw_audit_tamper.
+references:
+  - https://attack.mitre.org/techniques/T1685/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.defense-impairment
+  - attack.t1685.004
+  - attack.t1685
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_audit_tamper
+  condition: selection
+falsepositives:
+  - Planned audit rule changes (deploys of telemetry/auditd rules)
+  - auditctl -l run by an administrator to list rules
+level: high
+wazuh:
+  id: 101103
+  level: 10
+  description: audit subsystem tampering, $(audit.exe) touched the audit config/tooling

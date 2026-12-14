@@ -1,0 +1,117 @@
+# iron-warriors auditd rules — close the gaps the baseline run missed.
+#
+# Dropped into /etc/audit/rules.d/ on the target by vm/05-deploy-detections.sh and
+# loaded with `augenrules --load`. Every rule carries a -k KEY; the Wazuh agent ships
+# /var/log/audit/audit.log, Wazuh's built-in auditd decoder parses it, and the KEY
+# lands as `audit.key` — which detections/wazuh/iron_warriors_rules.xml matches on.
+#
+# Design notes:
+#   * "-w PATH -p x" audits *execution* of a specific binary (low noise: it fires only
+#     when that tool runs, regardless of which user ran it). We watch the canonical
+#     tool for each technique rather than auditing all execve, which would flood.
+#   * "-w PATH -p r" / "-p wa" audit *access* to a sensitive file. These can be noisy
+#     (sudo reads /etc/shadow, rsyslog opens the logs), so the Wazuh rules narrow by
+#     audit.exe. Note: a path watch fires on open/truncate/unlink, NOT on write() to an
+#     already-open fd, so rsyslog's steady appends do not trip the log-clear watches.
+#   * This VM is arm64 (aarch64); arch=b64 is the native ABI. We avoid raw syscall
+#     numbers here (they differ per-arch) and key off paths instead.
+#   * Paths assume Ubuntu usrmerge (/bin, /sbin -> /usr/bin). execve resolves symlinks
+#     to the real inode, so we watch the real /usr/bin paths. Watches on a binary that
+#     is not installed are kept harmlessly and simply never fire (a measurable gap).
+#   * We deliberately do NOT re-watch files white-scars already covers (.bashrc, cron,
+#     systemd units, rc.local): those already alert via rules 100900/100903.
+
+## --- Discovery -------------------------------------------------------------
+# T1087.001 Local Account Discovery
+-w /usr/bin/whoami -p x -k iw_disc_account
+-w /usr/bin/id -p x -k iw_disc_account
+-w /usr/bin/w -p x -k iw_disc_account
+-w /usr/bin/who -p x -k iw_disc_account
+-w /usr/bin/last -p x -k iw_disc_account
+-w /usr/bin/lastlog -p x -k iw_disc_account
+
+# T1082 System Information Discovery
+-w /usr/bin/uname -p x -k iw_disc_system
+-w /usr/bin/hostname -p x -k iw_disc_system
+-w /usr/bin/hostnamectl -p x -k iw_disc_system
+-w /usr/bin/lsb_release -p x -k iw_disc_system
+-w /usr/bin/lscpu -p x -k iw_disc_system
+-w /usr/bin/dmidecode -p x -k iw_disc_system
+
+# T1057 Process Discovery
+-w /usr/bin/ps -p x -k iw_disc_process
+-w /usr/bin/pgrep -p x -k iw_disc_process
+-w /usr/bin/top -p x -k iw_disc_process
+
+# T1049 System Network Connections Discovery
+-w /usr/bin/ss -p x -k iw_disc_network
+-w /usr/bin/netstat -p x -k iw_disc_network
+-w /usr/bin/lsof -p x -k iw_disc_network
+
+# T1083 File and Directory Discovery
+-w /usr/bin/find -p x -k iw_disc_files
+-w /usr/bin/locate -p x -k iw_disc_files
+-w /usr/bin/tree -p x -k iw_disc_files
+
+# T1518.001 Security Software Discovery
+-w /usr/bin/which -p x -k iw_disc_security
+
+## --- Defense evasion -------------------------------------------------------
+# T1140 Deobfuscate/Decode Files or Information
+-w /usr/bin/base64 -p x -k iw_deobfuscate
+-w /usr/bin/xxd -p x -k iw_deobfuscate
+
+# T1222.002 Linux File and Directory Permissions Modification
+-w /usr/bin/chmod -p x -k iw_permmod
+-w /usr/bin/chattr -p x -k iw_permmod
+-w /usr/bin/chown -p x -k iw_permmod
+
+# T1562.012 / T1685.004 Disable or Modify Linux Audit System, and
+# T1562.001 / T1685 Disable or Modify Tools (auditctl -D / -e 0, edits to /etc/audit)
+-w /usr/sbin/auditctl -p x -k iw_audit_tamper
+-w /sbin/auditctl -p x -k iw_audit_tamper
+-w /etc/audit/ -p wa -k iw_audit_tamper
+
+# T1070.002 / T1685.006 Clear Linux System Logs (open-for-write / truncate / unlink)
+-w /var/log/auth.log -p wa -k iw_log_clear
+-w /var/log/syslog -p wa -k iw_log_clear
+-w /var/log/wtmp -p wa -k iw_log_clear
+-w /var/log/btmp -p wa -k iw_log_clear
+
+# T1070.003 Clear Command History
+-w /home/analyst/.bash_history -p wa -k iw_hist_clear
+-w /root/.bash_history -p wa -k iw_hist_clear
+
+## --- Collection ------------------------------------------------------------
+# T1560.001 Archive Collected Data via Utility
+-w /usr/bin/tar -p x -k iw_archive
+-w /usr/bin/gzip -p x -k iw_archive
+-w /usr/bin/zip -p x -k iw_archive
+-w /usr/bin/bzip2 -p x -k iw_archive
+-w /usr/bin/xz -p x -k iw_archive
+
+## --- Credential access -----------------------------------------------------
+# T1003.008 OS Credential Dumping: /etc/passwd and /etc/shadow (reads; Wazuh rule
+# narrows by reader so sudo/unix_chkpwd's constant shadow reads are not flagged)
+-w /etc/shadow -p r -k iw_cred_shadow
+-w /etc/gshadow -p r -k iw_cred_shadow
+
+# T1552.004 Unsecured Credentials: Private Keys (host keys + root's key dir; keys an
+# atomic creates in a scratch dir are a known blind spot — the path is not predictable)
+-w /etc/ssh/ssh_host_rsa_key -p r -k iw_cred_sshkey
+-w /etc/ssh/ssh_host_ecdsa_key -p r -k iw_cred_sshkey
+-w /etc/ssh/ssh_host_ed25519_key -p r -k iw_cred_sshkey
+-w /root/.ssh/ -p r -k iw_cred_sshkey
+
+## --- Persistence (paths white-scars does not already watch) -----------------
+# T1098.004 SSH Authorized Keys
+-w /home/analyst/.ssh/authorized_keys -p wa -k iw_persist_sshkey
+-w /root/.ssh/authorized_keys -p wa -k iw_persist_sshkey
+
+# T1546.004 Unix Shell Configuration Modification (profile family; .bashrc already
+# covered by white-scars' mal_persist watch)
+-w /home/analyst/.profile -p wa -k iw_persist_shellcfg
+-w /home/analyst/.bash_profile -p wa -k iw_persist_shellcfg
+-w /home/analyst/.bash_logout -p wa -k iw_persist_shellcfg
+-w /etc/profile -p wa -k iw_persist_shellcfg
+-w /etc/bash.bashrc -p wa -k iw_persist_shellcfg

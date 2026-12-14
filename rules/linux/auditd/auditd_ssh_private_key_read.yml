@@ -1,0 +1,46 @@
+title: SSH Private Key Read by a File-Reading or Copy Tool
+id: 1e0c3948-bfe7-4e7f-b09a-337c81997232
+status: test
+description: |
+  An SSH host key or a file under /root/.ssh/ read by a tool used to view, copy or package
+  files. sshd itself reads host keys at startup and is not in the list.
+  Ported from iron-warriors rule 101011. Needs audit key iw_cred_sshkey.
+references:
+  - https://attack.mitre.org/techniques/T1552/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.credential-access
+  - attack.t1552.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_cred_sshkey
+    exe|endswith:
+      - /cat
+      - /less
+      - /more
+      - /head
+      - /tail
+      - /cp
+      - /dd
+      - /sort
+      - /awk
+      - /sed
+      - /grep
+      - /strings
+      - /vi
+      - /vim
+      - /nano
+      - /scp
+      - /tar
+  condition: selection
+falsepositives:
+  - Backup jobs that archive /root with tar
+level: high
+wazuh:
+  id: 101101
+  level: 8
+  description: private key material read by $(audit.exe)

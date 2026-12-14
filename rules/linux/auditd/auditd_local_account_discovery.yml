@@ -1,0 +1,27 @@
+title: Local Account Discovery Tool Executed
+id: 2f0fddff-ac07-40f4-95b7-447e4f9c80f2
+status: test
+description: |
+  whoami, id, w, who, last or lastlog executed. Common after a foothold, also common in
+  normal admin work, so this is low severity and meant for hunting and correlation.
+  Ported from iron-warriors rule 101000. Needs audit key iw_disc_account.
+references:
+  - https://attack.mitre.org/techniques/T1087/001/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.discovery
+  - attack.t1087.001
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_disc_account
+  condition: selection
+falsepositives:
+  - Administrators and login scripts
+level: low
+wazuh:
+  id: 101107
+  description: local account discovery, $(audit.exe) run by uid $(audit.euid)

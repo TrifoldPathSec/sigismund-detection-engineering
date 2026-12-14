@@ -1,0 +1,31 @@
+title: Shell History File Cleared or Overwritten
+id: 1976c256-e130-465f-94e6-5e579eb1750c
+status: test
+description: |
+  .bash_history opened for write, truncated or removed. bash only rewrites history when a
+  shell exits, so this also fires on a normal logout. bash is deliberately NOT filtered out:
+  `cat /dev/null > ~/.bash_history` is opened by bash itself (the redirection), so a bash
+  filter would hide the most common way history is wiped. Read it next to the session.
+  Ported from iron-warriors rule 101013. Needs audit key iw_hist_clear.
+references:
+  - https://attack.mitre.org/techniques/T1070/003/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.stealth
+  - attack.t1070.003
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_hist_clear
+  condition: selection
+falsepositives:
+  - Normal shell logout (bash rewrites history on exit)
+  - Users clearing their own history on purpose
+level: high
+wazuh:
+  id: 101104
+  level: 8
+  description: shell history file written/cleared by $(audit.exe)

@@ -1,0 +1,10 @@
+true_positives:
+  - description: line appended to /etc/profile
+    event: {key: iw_persist_shellcfg, exe: /usr/bin/bash, name: /etc/profile}
+  - description: python dropper editing .bash_profile
+    event: {key: iw_persist_shellcfg, exe: /usr/bin/python3.12, name: /home/analyst/.bash_profile}
+true_negatives:
+  - description: dpkg upgrading bash replaces /etc/bash.bashrc
+    event: {key: iw_persist_shellcfg, exe: /usr/bin/dpkg, name: /etc/bash.bashrc}
+  - description: unattended-upgrade doing the same
+    event: {key: iw_persist_shellcfg, exe: /usr/bin/unattended-upgrade, name: /etc/profile}

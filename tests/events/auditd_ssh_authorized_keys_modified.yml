@@ -1,0 +1,8 @@
+true_positives:
+  - description: echo key >> authorized_keys (Atomic T1098.004)
+    event: {key: iw_persist_sshkey, exe: /usr/bin/bash, name: /root/.ssh/authorized_keys}
+  - description: sed rewriting the file
+    event: {key: iw_persist_sshkey, exe: /usr/bin/sed, name: /home/analyst/.ssh/authorized_keys}
+true_negatives:
+  - description: sshd reading the private host key (different key, different rule)
+    event: {key: iw_cred_sshkey, exe: /usr/sbin/sshd, name: /etc/ssh/ssh_host_rsa_key}

@@ -1,0 +1,32 @@
+title: System Log Opened for Write or Cleared by a Non-Logging Process
+id: 14cae270-916e-4339-b0f2-e4e874d1702c
+status: test
+description: |
+  auth.log, syslog, wtmp or btmp opened for write, truncated or unlinked by something other
+  than the logging and rotation daemons. A path watch does not fire on write() to an fd that
+  is already open, so rsyslog's steady appends never reach this rule; rotation does, which is
+  why the filter exists.
+  Ported from iron-warriors rule 101009. Needs audit key iw_log_clear.
+references:
+  - https://attack.mitre.org/techniques/T1685/006/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.defense-impairment
+  - attack.t1685.006
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_log_clear
+  filter_main_loggers:
+    exe|re: 'rsyslogd$|/systemd$|systemd-journald$|logrotate$'
+  condition: selection and not filter_main_loggers
+falsepositives:
+  - Log shippers or rotation tools not in the filter list
+level: high
+wazuh:
+  id: 101102
+  level: 10
+  description: system log $(audit.file.name) opened for write/cleared by $(audit.exe)

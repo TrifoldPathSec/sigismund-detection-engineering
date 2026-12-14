@@ -1,0 +1,32 @@
+title: Shell Profile or Login Script Modified
+id: e793a8ae-3190-4701-ad61-18fbb46e09f7
+status: test
+description: |
+  .profile, .bash_profile, .bash_logout, /etc/profile or /etc/bash.bashrc written. Code put
+  there runs every time a user logs in.
+  Ported from iron-warriors rule 101015. Needs audit key iw_persist_shellcfg.
+references:
+  - https://attack.mitre.org/techniques/T1546/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1546.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_persist_shellcfg
+  filter_optional_pkg:
+    exe|endswith:
+      - /dpkg
+      - /apt
+      - /unattended-upgrade
+  condition: selection and not filter_optional_pkg
+falsepositives:
+  - Users editing their own dotfiles
+level: medium
+wazuh:
+  id: 101106

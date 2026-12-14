@@ -1,0 +1,10 @@
+true_positives:
+  - description: cat of the ed25519 host key
+    event: {key: iw_cred_sshkey, exe: /usr/bin/cat, name: /etc/ssh/ssh_host_ed25519_key}
+  - description: tar of /root/.ssh for exfil
+    event: {key: iw_cred_sshkey, exe: /usr/bin/tar, name: /root/.ssh/id_rsa}
+true_negatives:
+  - description: sshd reading its host key at startup
+    event: {key: iw_cred_sshkey, exe: /usr/sbin/sshd, name: /etc/ssh/ssh_host_ed25519_key}
+  - description: ssh client loading root's key to connect out
+    event: {key: iw_cred_sshkey, exe: /usr/bin/ssh, name: /root/.ssh/id_rsa}

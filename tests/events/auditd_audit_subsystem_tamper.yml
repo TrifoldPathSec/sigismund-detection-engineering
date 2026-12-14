@@ -1,0 +1,8 @@
+true_positives:
+  - description: auditctl -D deletes all rules
+    event: {key: iw_audit_tamper, exe: /usr/sbin/auditctl, comm: auditctl}
+  - description: audit rules file edited
+    event: {key: iw_audit_tamper, exe: /usr/bin/vim.basic, name: /etc/audit/rules.d/80-iron-warriors.rules}
+true_negatives:
+  - description: unrelated execution on another key
+    event: {key: iw_disc_system, exe: /usr/bin/uname, comm: uname}

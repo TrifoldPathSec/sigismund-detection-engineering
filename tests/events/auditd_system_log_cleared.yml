@@ -1,0 +1,14 @@
+true_positives:
+  - description: truncating auth.log with a shell redirect (exe is bash)
+    event: {key: iw_log_clear, exe: /usr/bin/bash, name: /var/log/auth.log}
+  - description: shred on syslog
+    event: {key: iw_log_clear, exe: /usr/bin/shred, name: /var/log/syslog}
+  - description: rm of wtmp
+    event: {key: iw_log_clear, exe: /usr/bin/rm, name: /var/log/wtmp}
+true_negatives:
+  - description: rsyslogd reopening auth.log after rotation
+    event: {key: iw_log_clear, exe: /usr/sbin/rsyslogd, name: /var/log/auth.log}
+  - description: logrotate rotating syslog
+    event: {key: iw_log_clear, exe: /usr/sbin/logrotate, name: /var/log/syslog}
+  - description: systemd (pid 1) touching wtmp at boot
+    event: {key: iw_log_clear, exe: /usr/lib/systemd/systemd, name: /var/log/wtmp}

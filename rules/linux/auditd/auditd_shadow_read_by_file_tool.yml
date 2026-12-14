@@ -1,0 +1,47 @@
+title: Shadow File Read by a File-Reading Tool
+id: 5be08fee-9517-4f52-a377-8ed95f08440b
+status: test
+description: |
+  /etc/shadow or /etc/gshadow opened for read by a general-purpose file tool (cat, cp, dd,
+  grep, an editor...). sudo, unix_chkpwd and PAM read shadow constantly; those are left out
+  by only matching tools a person or script would use to dump the file.
+  Ported from iron-warriors rule 101010. Needs audit key iw_cred_shadow (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1003/008/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.credential-access
+  - attack.t1003.008
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_cred_shadow
+    exe|endswith:
+      - /cat
+      - /less
+      - /more
+      - /head
+      - /tail
+      - /cp
+      - /dd
+      - /sort
+      - /awk
+      - /sed
+      - /grep
+      - /strings
+      - /vi
+      - /vim
+      - /nano
+      - /cut
+      - /xxd
+  condition: selection
+falsepositives:
+  - An administrator inspecting shadow by hand during troubleshooting
+level: high
+wazuh:
+  id: 101100
+  level: 8
+  description: credential file $(audit.file.name) read by $(audit.exe)

@@ -1,0 +1,38 @@
+title: Systemd Unit Written by a Binary Running from a Temp or User Directory
+id: b4b931e0-d762-4087-9983-382fbab87bbb
+status: test
+description: |
+  A .service file written in an autostart location by a process whose executable lives in a
+  temp or user-local directory. Package managers and systemctl write units from /usr; a
+  dropper writing its own unit from /tmp is the persistence step of most Linux bots.
+  Ported from white-scars rule 100904. Needs audit key mal_persist.
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.002
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection_key:
+    key: mal_persist
+    name|endswith: .service
+  selection_path_tmp:
+    exe|startswith:
+      - /tmp/
+      - /dev/shm/
+      - /var/tmp/
+      - /run/shm/
+  selection_path_local:
+    exe|contains: /.local/bin/
+  condition: selection_key and 1 of selection_path_*
+falsepositives:
+  - Unknown
+level: high
+wazuh:
+  id: 101109
+  description: systemd unit $(audit.file.name) written by temp-dir binary $(audit.exe)

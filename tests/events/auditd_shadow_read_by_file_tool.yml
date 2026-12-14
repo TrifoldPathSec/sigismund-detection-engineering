@@ -1,0 +1,17 @@
+# Fields use Sigma's auditd names (key, exe, name...), the form the rule is written in.
+true_positives:
+  - description: cat /etc/shadow (Atomic T1003.008 test 1)
+    event: {type: SYSCALL, key: iw_cred_shadow, exe: /usr/bin/cat, name: /etc/shadow, euid: "0"}
+  - description: copying gshadow out with cp
+    event: {type: SYSCALL, key: iw_cred_shadow, exe: /usr/bin/cp, name: /etc/gshadow, euid: "0"}
+  - description: grep for a hash
+    event: {type: SYSCALL, key: iw_cred_shadow, exe: /usr/bin/grep, name: /etc/shadow, euid: "0"}
+true_negatives:
+  - description: sudo authenticating a user reads shadow
+    event: {type: SYSCALL, key: iw_cred_shadow, exe: /usr/bin/sudo, name: /etc/shadow, euid: "0"}
+  - description: unix_chkpwd during screen unlock
+    event: {type: SYSCALL, key: iw_cred_shadow, exe: /usr/sbin/unix_chkpwd, name: /etc/shadow, euid: "0"}
+  - description: a binary whose name merely ends in 'cat' (bobcat) - endswith needs the slash
+    event: {type: SYSCALL, key: iw_cred_shadow, exe: /opt/bobcat, name: /etc/shadow, euid: "0"}
+  - description: cat on a different audit key
+    event: {type: SYSCALL, key: iw_disc_files, exe: /usr/bin/cat, name: /etc/hosts, euid: "1000"}
