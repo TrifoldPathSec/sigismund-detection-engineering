@@ -1,9 +1,9 @@
 name: detections
 
 on:
-  push:
-    branches: [main]
+  push:            # every branch: work in progress is checked before it reaches main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,3 +33,29 @@ jobs:
       # dist/ and docs/COVERAGE.md must be regenerated and committed with rule changes
       - name: Generated files up to date
         run: python -m sigismund check
+
+  # Phase 3: the compiled rules in a real Wazuh manager (the lab's version), every test
+  # case replayed through wazuh-logtest and compared with the simulator.
+  wazuh-logtest:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Load rules into wazuh-manager and replay test cases
+        run: bash ci/run_wazuh_checks.sh
+
+      - name: Upload logtest report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wazuh-logtest
+          path: build/logtest/

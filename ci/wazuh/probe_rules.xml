@@ -1,0 +1,57 @@
+<!--
+  CI only: probe rules (101190-101199) that answer the open questions in docs/DESIGN.md
+  against real Wazuh. They match audit keys sg_probe_* that no real event carries.
+  sigismund/logtest.py (probe_cases, PROBE_ANSWERS) sends the events and reads the answers.
+-->
+<group name="sigismund_probe,">
+
+  <!-- Q1: does negate="yes" match when the field is missing? (event has no CWD record) -->
+  <rule id="101190" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^sg_probe_negate$</field>
+    <field name="audit.cwd" type="pcre2" negate="yes">^/nonexistent$</field>
+    <description>probe: negate on a missing field matched</description>
+  </rule>
+
+  <!-- Q2: on which event does frequency="3" fire? -->
+  <rule id="101191" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^sg_probe_freq$</field>
+    <description>probe: frequency base</description>
+    <group>sg_probe_g,</group>
+  </rule>
+  <rule id="101192" level="5" frequency="3" timeframe="60">
+    <if_matched_group>sg_probe_g</if_matched_group>
+    <description>probe: frequency 3 reached</description>
+  </rule>
+
+  <!-- Q3/Q4: does an event that ends at a child count for the parent's group? -->
+  <rule id="101193" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^sg_probe_final$</field>
+    <description>probe: final-alert parent</description>
+    <group>sg_probe_h,</group>
+  </rule>
+  <rule id="101194" level="4">
+    <if_sid>101193</if_sid>
+    <field name="audit.exe" type="pcre2">^/child$</field>
+    <description>probe: final-alert child (no sg_probe_h group of its own)</description>
+  </rule>
+  <rule id="101195" level="5" frequency="2" timeframe="60">
+    <if_matched_group>sg_probe_h</if_matched_group>
+    <description>probe: child-ending event was counted</description>
+  </rule>
+
+  <!-- Q6: two siblings match; first in file (lower level) or higher level? -->
+  <rule id="101196" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^sg_probe_order$</field>
+    <description>probe: first sibling in file</description>
+  </rule>
+  <rule id="101197" level="6">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^sg_probe_order$</field>
+    <description>probe: second sibling, higher level</description>
+  </rule>
+
+</group>

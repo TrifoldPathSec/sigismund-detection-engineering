@@ -1,8 +1,11 @@
-"""CLI:  python -m sigismund {validate,build,check}
+"""CLI:  python -m sigismund COMMAND
 
-  validate   lint rules (pySigma validators + house rules)
-  build      write dist/wazuh/sigismund_rules.xml, dist/navigator/layer.json, docs/COVERAGE.md
-  check      like build, but fail if the committed dist/ files are stale (used in CI)
+  validate                     lint rules (pySigma validators + house rules)
+  build                        write dist/wazuh/sigismund_rules.xml, the Navigator layer
+                               and docs/COVERAGE.md
+  check                        like build, but fail if the committed files are stale (CI)
+  logtest-export CASES         raw-log test cases for wazuh-logtest (phase 3, CI)
+  logtest-report CASES RESULTS compare wazuh-logtest results with expectations + simulator
 """
 
 from __future__ import annotations
@@ -25,8 +28,19 @@ OUTPUTS = {
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="sigismund")
-    p.add_argument("command", choices=["validate", "build", "check"])
+    p.add_argument("command", choices=["validate", "build", "check", "logtest-export", "logtest-report"])
+    p.add_argument("paths", nargs="*")
     args = p.parse_args(argv)
+
+    if args.command.startswith("logtest-"):
+        from pathlib import Path
+
+        from sigismund import logtest
+        if args.command == "logtest-export" and len(args.paths) == 1:
+            return logtest.export(Path(args.paths[0]))
+        if args.command == "logtest-report" and len(args.paths) == 2:
+            return logtest.report(Path(args.paths[0]), Path(args.paths[1]))
+        p.error("logtest-export CASES | logtest-report CASES RESULTS")
 
     rules = load_rules()
     issues = validate(rules)

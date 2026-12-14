@@ -1,0 +1,23 @@
+<!--
+  CI only. The base rules the sigismund JSON rules hang off, copied from the projects that
+  own them so a clean wazuh-manager container has the same parents as the lab:
+    100700  sharrowkyn-phishing-analyzer/wazuh/sharrowkyn_rules.xml
+    100800  kor-phaeron-netwatch/wazuh/netwatch_rules.xml
+  Only the base rules: their siblings would compete with sigismund's rules (one alert per
+  event), which is what phase 4 replaces.
+-->
+<group name="sharrowkyn,phishing,">
+  <rule id="100700" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="integration">^sharrowkyn$</field>
+    <description>Sharrowkyn: email analyzed</description>
+  </rule>
+</group>
+
+<group name="netwatch,">
+  <rule id="100800" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="integration">^netwatch$</field>
+    <description>netwatch: network telemetry event</description>
+  </rule>
+</group>
