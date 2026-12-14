@@ -5,8 +5,11 @@ By @alex_mh · TrifoldPathSec purple team portfolio, project 13
 Detection-as-code for my Wazuh lab. Detections are written once as
 [Sigma](https://sigmahq.io) rules, tested against true-positive and true-negative events,
 compiled to Wazuh XML by a small purpose-built backend, and checked in CI on every
-change. The rules come from earlier projects ([iron-warriors](../iron-warriors-adversary-emulation),
-[white-scars](../white-scars-malware-analysis)), where they were hand-written Wazuh XML
+change. The rules come from earlier projects
+([iron-warriors](https://github.com/TrifoldPathSec/iron-warriors-adversary-emulation),
+[white-scars](https://github.com/TrifoldPathSec/white-scars-malware-analysis),
+[kor-phaeron](https://github.com/TrifoldPathSec/kor-phaeron-netwatch),
+[sharrowkyn](https://github.com/TrifoldPathSec/sharrowkyn-phishing-analyzer)), where they were hand-written Wazuh XML
 with no tests.
 
 > **Status (2026-12-13): phase 2 done.** 36 rules (32 detection + 4 correlation),
