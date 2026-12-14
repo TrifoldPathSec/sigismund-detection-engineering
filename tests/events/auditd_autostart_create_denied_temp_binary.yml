@@ -1,0 +1,8 @@
+true_positives:
+  - description: Akuma running unprivileged from /tmp tries to plant its unit
+    event: {key: mal_persist, exe: /tmp/akuma.arm7, directory: /etc/systemd/system, success: 'no'}
+  - description: self-copy in ~/.local/bin tries init.d
+    event: {key: mal_persist, exe: /home/detonate/.local/bin/systemd-network-helper, directory: /etc/init.d, success: 'no'}
+true_negatives:
+  - description: denied create by a normal binary (parent rule only)
+    event: {key: mal_persist, exe: /usr/bin/systemctl, directory: /etc/systemd/system, success: 'no'}

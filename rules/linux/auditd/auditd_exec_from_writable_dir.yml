@@ -1,4 +1,5 @@
 title: Binary Executed from a World-Writable or User-Local Directory
+name: auditd_exec_from_writable_dir
 id: 0ce43f55-1e3b-445a-b510-1bf6ea406bdd
 status: test
 description: |

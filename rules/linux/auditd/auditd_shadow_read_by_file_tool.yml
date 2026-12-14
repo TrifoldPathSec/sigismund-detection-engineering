@@ -1,4 +1,5 @@
 title: Shadow File Read by a File-Reading Tool
+name: auditd_shadow_read_by_file_tool
 id: 5be08fee-9517-4f52-a377-8ed95f08440b
 status: test
 description: |

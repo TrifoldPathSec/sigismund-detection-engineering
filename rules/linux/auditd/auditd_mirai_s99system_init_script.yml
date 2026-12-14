@@ -1,0 +1,33 @@
+title: Mirai-Style SysV Init Script S99system Written
+name: auditd_mirai_s99system_init_script
+id: 34cc030d-32f4-43cc-b376-25e8e0e44dd1
+status: test
+description: |
+  An init script named S99system written, the name Mirai-family bots use for boot persistence.
+  Deletions (syscall 35, unlinkat on aarch64) are excluded.
+  Ported from white-scars rule 100902. Needs audit key mal_persist.
+references:
+  - https://attack.mitre.org/techniques/T1037/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1037.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_persist
+    name|endswith: /S99system
+  filter_main_unlink:
+    syscall: '35'  # auditd values are strings
+  condition: selection and not filter_main_unlink
+falsepositives:
+  - Unknown
+level: high
+wazuh:
+  id: 101120
+  parent: auditd_autostart_location_write
+  description: Mirai-style SysV init script S99system written by $(audit.exe)

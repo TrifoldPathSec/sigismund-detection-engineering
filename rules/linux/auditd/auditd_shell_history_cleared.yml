@@ -1,4 +1,5 @@
 title: Shell History File Cleared or Overwritten
+name: auditd_shell_history_cleared
 id: 1976c256-e130-465f-94e6-5e579eb1750c
 status: test
 description: |

@@ -1,0 +1,8 @@
+true_positives:
+  - description: ps aux
+    event: {key: iw_disc_process, exe: /usr/bin/ps, euid: "1000"}
+  - description: pgrep sshd
+    event: {key: iw_disc_process, exe: /usr/bin/pgrep, euid: "1000"}
+true_negatives:
+  - description: ss is network discovery, different key
+    event: {key: iw_disc_network, exe: /usr/bin/ss, euid: "1000"}

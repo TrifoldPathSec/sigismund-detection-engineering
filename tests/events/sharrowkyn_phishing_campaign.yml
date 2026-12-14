@@ -1,0 +1,31 @@
+sequences:
+  - description: three flagged emails from one domain in 4 minutes
+    expect_match: true
+    events:
+      - {offset: 0, event: {integration: sharrowkyn, sharrowkyn: {verdict: likely_phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 120, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 240, event: {integration: sharrowkyn, sharrowkyn: {verdict: suspicious, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+  - description: one of the three hits intel (ends at child rule 101133, still counts)
+    expect_match: true
+    events:
+      - {offset: 0, event: {integration: sharrowkyn, sharrowkyn: {verdict: likely_phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 60, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'true', risky_attachment: 'false'}}}
+      - {offset: 120, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+  - description: three flagged emails from three different domains
+    expect_match: false
+    events:
+      - {offset: 0, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@a.example, from_domain: a.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 60, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@b.example, from_domain: b.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 120, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@c.example, from_domain: c.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+  - description: same domain but 15 minutes apart
+    expect_match: false
+    events:
+      - {offset: 0, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 450, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 900, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+  - description: two flagged plus one clean from the same domain
+    expect_match: false
+    events:
+      - {offset: 0, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 60, event: {integration: sharrowkyn, sharrowkyn: {verdict: clean, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}
+      - {offset: 120, event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 70, from: x@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}}

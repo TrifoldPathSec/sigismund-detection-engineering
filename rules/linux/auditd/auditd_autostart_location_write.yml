@@ -1,0 +1,33 @@
+title: Write to a Linux Autostart Location
+name: auditd_autostart_location_write
+id: 018d9024-c3e8-436b-9ab5-bde7d61bb57c
+status: test
+description: |
+  A file in cron, systemd, init.d or rc.local written, created or removed. This is the broad
+  parent rule; the more specific persistence rules hang under it in Wazuh, so an event raises
+  the most specific alert that matches.
+  Ported from white-scars rule 100900. Needs audit key mal_persist.
+references:
+  - https://attack.mitre.org/techniques/T1543/
+  - https://attack.mitre.org/techniques/T1037/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543
+  - attack.t1037
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_persist
+  condition: selection
+falsepositives:
+  - Package installs and upgrades
+  - Administrators editing crontabs or units
+level: low
+wazuh:
+  id: 101118
+  description: write to an autostart location ($(audit.directory.name) $(audit.file.name)) by $(audit.exe)

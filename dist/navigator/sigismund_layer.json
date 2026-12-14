@@ -26,13 +26,55 @@
     {
       "techniqueID": "T1036.005",
       "score": 2,
-      "comment": "Binary Executed from a World-Writable or User-Local Directory (auditd_exec_from_writable_dir.yml)",
+      "comment": "Execution from a Temp Directory Followed by Autostart Persistence (auditd_temp_exec_then_autostart_write.yml); Akuma Mirai Persistence - Fake systemd-network-helper Unit Written (auditd_akuma_fake_systemd_unit.yml); Akuma Self-Copy Executed as systemd-network-helper (auditd_akuma_self_copy_executed.yml); Binary Executed from a World-Writable or User-Local Directory (auditd_exec_from_writable_dir.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1037",
+      "score": 2,
+      "comment": "Write to a Linux Autostart Location (auditd_autostart_location_write.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1037.004",
+      "score": 2,
+      "comment": "Execution from a Temp Directory Followed by Autostart Persistence (auditd_temp_exec_then_autostart_write.yml); Denied Attempt to Create a File in an Autostart Directory (auditd_autostart_create_denied.yml); Denied Autostart Create by a Binary Running from a Temp or User Directory (auditd_autostart_create_denied_temp_binary.yml); Mirai-Style SysV Init Script S99system Written (auditd_mirai_s99system_init_script.yml); rc.local Modified (auditd_rc_local_modified.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1049",
+      "score": 2,
+      "comment": "Network Connection Discovery Tool Executed (auditd_network_connection_discovery.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1057",
+      "score": 2,
+      "comment": "Burst of Process Kills by One Binary - Competitor-Killer Behaviour (auditd_process_kill_burst.yml); Process Discovery Tool Executed (auditd_process_discovery.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 2,
+      "comment": "Bot Persistence or Loader Helper Executed by the Watched User (auditd_bot_helper_executed.yml)",
       "enabled": true
     },
     {
       "techniqueID": "T1070.003",
       "score": 2,
       "comment": "Shell History File Cleared or Overwritten (auditd_shell_history_cleared.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1082",
+      "score": 2,
+      "comment": "System Information Discovery Tool Executed (auditd_system_info_discovery.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1083",
+      "score": 2,
+      "comment": "File and Directory Discovery Tool Executed (auditd_file_directory_discovery.yml)",
       "enabled": true
     },
     {
@@ -48,15 +90,45 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1140",
+      "score": 2,
+      "comment": "Data Decoded with base64 or xxd (auditd_deobfuscate_decode.yml)",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1204.002",
       "score": 2,
       "comment": "Binary Executed from a World-Writable or User-Local Directory (auditd_exec_from_writable_dir.yml)",
       "enabled": true
     },
     {
+      "techniqueID": "T1222.002",
+      "score": 2,
+      "comment": "File Permission or Attribute Modification (auditd_file_permission_modification.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1489",
+      "score": 2,
+      "comment": "Burst of Process Kills by One Binary - Competitor-Killer Behaviour (auditd_process_kill_burst.yml); Process Kill Syscall by the Watched User (auditd_process_kill_syscall.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1518.001",
+      "score": 2,
+      "comment": "Security Software Discovery via which (auditd_security_software_discovery.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543",
+      "score": 2,
+      "comment": "Write to a Linux Autostart Location (auditd_autostart_location_write.yml)",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1543.002",
       "score": 2,
-      "comment": "Systemd Unit Written by a Binary Running from a Temp or User Directory (auditd_systemd_unit_written_by_temp_binary.yml)",
+      "comment": "Execution from a Temp Directory Followed by Autostart Persistence (auditd_temp_exec_then_autostart_write.yml); Akuma Mirai Persistence - Fake systemd-network-helper Unit Written (auditd_akuma_fake_systemd_unit.yml); Denied Attempt to Create a File in an Autostart Directory (auditd_autostart_create_denied.yml); Denied Autostart Create by a Binary Running from a Temp or User Directory (auditd_autostart_create_denied_temp_binary.yml); Bot Persistence or Loader Helper Executed by the Watched User (auditd_bot_helper_executed.yml); Systemd Unit Written by a Binary Running from a Temp or User Directory (auditd_systemd_unit_written_by_temp_binary.yml)",
       "enabled": true
     },
     {
@@ -72,9 +144,39 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1560.001",
+      "score": 2,
+      "comment": "Data Staged into an Archive (auditd_data_archived.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1566",
+      "score": 2,
+      "comment": "Phishing Campaign - Repeated Flagged Emails from One Sender Domain (sharrowkyn_phishing_campaign.yml); Email Flagged by Sharrowkyn as Suspicious or Phishing (sharrowkyn_email_flagged.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1566.001",
+      "score": 2,
+      "comment": "Threat Intel Confirms a Malicious Indicator in a Flagged Email (sharrowkyn_intel_confirmed.yml); Flagged Email Carries a Risky Attachment (sharrowkyn_risky_attachment.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1566.002",
+      "score": 2,
+      "comment": "Threat Intel Confirms a Malicious Indicator in a Flagged Email (sharrowkyn_intel_confirmed.yml)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1568.002",
+      "score": 2,
+      "comment": "Burst of NXDOMAIN Answers from One Host - Possible DGA (netwatch_nxdomain_burst.yml); DNS Query Answered with NXDOMAIN (netwatch_dns_nxdomain.yml)",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1685",
       "score": 2,
-      "comment": "Linux Audit Subsystem Tampering (auditd_audit_subsystem_tamper.yml)",
+      "comment": "Linux Audit Subsystem Tampering (auditd_audit_subsystem_tamper.yml); Netwatch Sensor Capture Failed (netwatch_sensor_capture_failed.yml)",
       "enabled": true
     },
     {

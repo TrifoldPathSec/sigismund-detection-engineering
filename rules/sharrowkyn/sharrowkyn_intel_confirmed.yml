@@ -1,0 +1,36 @@
+title: Threat Intel Confirms a Malicious Indicator in a Flagged Email
+name: sharrowkyn_intel_confirmed
+id: af7d0bc6-221f-4f93-9aba-202b5a9b2ca9
+status: test
+description: |
+  A flagged email where at least one URL, domain or attachment hash came back malicious from
+  threat intel lookups.
+  Ported from sharrowkyn rule 100710.
+references:
+  - https://attack.mitre.org/techniques/T1566/001/
+  - https://attack.mitre.org/techniques/T1566/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.initial-access
+  - attack.t1566.001
+  - attack.t1566.002
+logsource:
+  product: sharrowkyn
+  service: email
+detection:
+  selection:
+    sharrowkyn.verdict:
+      - suspicious
+      - likely_phishing
+      - phishing
+    sharrowkyn.intel_malicious: 'true'
+  condition: selection
+falsepositives:
+  - Stale intel on a domain that has since changed hands
+level: critical
+wazuh:
+  id: 101133
+  level: 14
+  parent: sharrowkyn_email_flagged
+  description: threat intel confirms malicious indicator in email from $(sharrowkyn.from) ($(sharrowkyn.intel_hits))

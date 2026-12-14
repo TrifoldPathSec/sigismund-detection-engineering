@@ -1,0 +1,36 @@
+title: Akuma Mirai Persistence - Fake systemd-network-helper Unit Written
+name: auditd_akuma_fake_systemd_unit
+id: 62c1ad16-49b4-4216-80c4-5cd6909cc96a
+status: test
+description: |
+  The unit file name used by the Akuma Mirai variant analysed in white-scars. Deletions are
+  excluded (syscall 35 is unlinkat on aarch64): removing the unit is cleanup, not persistence.
+  Syscall numbers depend on the architecture, so this rule is aarch64-specific.
+  Ported from white-scars rule 100901. Needs audit key mal_persist.
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.stealth
+  - attack.t1543.002
+  - attack.t1036.005
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_persist
+    name|contains: systemd-network-helper.service
+  filter_main_unlink:
+    syscall: '35'  # auditd values are strings
+  condition: selection and not filter_main_unlink
+falsepositives:
+  - Unknown
+level: critical
+wazuh:
+  id: 101119
+  parent: auditd_autostart_location_write
+  description: Akuma persistence, fake systemd-network-helper.service written by $(audit.exe)

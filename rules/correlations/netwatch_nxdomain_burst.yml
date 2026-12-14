@@ -1,0 +1,32 @@
+title: Burst of NXDOMAIN Answers from One Host - Possible DGA
+id: 03002c85-974a-4eb8-95d8-cc423e9bdd37
+status: test
+description: |
+  20 or more NXDOMAIN answers for the same client IP within 60 seconds. Malware that uses a
+  domain generation algorithm tries many generated names, and most of them don't exist.
+  Ported from kor-phaeron rule 100804, which grouped by Wazuh agent (same_location). Grouping
+  by the querying IP works the same on a single-host sensor, and keeps hosts apart if the
+  sensor ever watches a shared network.
+references:
+  - https://attack.mitre.org/techniques/T1568/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.command-and-control
+  - attack.t1568.002
+correlation:
+  type: event_count
+  rules:
+    - netwatch_dns_nxdomain
+  group-by:
+    - srcip
+  timespan: 60s
+  condition:
+    gte: 20
+falsepositives:
+  - Misconfigured resolvers or search domains causing repeated failed lookups
+level: high
+wazuh:
+  id: 101131
+  level: 8
+  description: burst of NXDOMAIN answers from $(srcip) (possible DGA malware)

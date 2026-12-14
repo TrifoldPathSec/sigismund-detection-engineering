@@ -1,54 +1,49 @@
-"""Every rule against its own test events, twice:
+"""Every detection rule against its own test events, twice:
 
-1. through pySigma's reference matcher (is the Sigma rule right?)
-2. through the compiled Wazuh XML, simulated (did the converter keep the meaning?)
-
-Both must agree with the expected verdict for every event.
+1. pySigma's reference matcher: is the Sigma rule right?
+2. the whole compiled Wazuh ruleset, simulated: for a true positive the alert Wazuh would
+   raise must be this rule or one of its more specific children; for a true negative it
+   must be neither. This catches converter bugs AND rules that shadow each other.
 """
 
-from datetime import datetime, timezone
-
 import pytest
-from sigma.matching import Event, EventLogSource, SigmaRuleMatcher
-from sigma.matching.compiler import MatchCompiler
 
 from sigismund.loader import load_rules
-from sigismund.wazuh import convert_rule, simulate
+from sigismund.validate import sigma_matches
+from sigismund.wazuh import WazuhSim, build, descendants
 
 RULES = load_rules()
-COMPILER = MatchCompiler()
+COMPILED = build(RULES)
+DETECTIONS = [lr for lr in RULES if not lr.is_correlation]
 CASES = [
     pytest.param(lr, case, id=f"{lr.stem}::{'TP' if case.expect_match else 'TN'}::{case.description}")
-    for lr in RULES
+    for lr in DETECTIONS
     for case in lr.tests
 ]
 
 
-def to_event(lr, data: dict) -> Event:
-    ls = lr.rule.logsource
-    return Event(
-        timestamp=datetime.now(timezone.utc),
-        logsource=EventLogSource(ls.category, ls.product, ls.service),
-        data=data,
-    )
+def acceptable_ids(lr) -> set[int]:
+    return {i for r in [lr] + descendants(lr, RULES) for i in r.wazuh_ids}
 
 
 @pytest.mark.parametrize("lr,case", CASES)
 def test_sigma_rule(lr, case):
-    matched = SigmaRuleMatcher(lr.rule, COMPILER).matches(to_event(lr, case.event)) is not None
-    assert matched == case.expect_match, (
+    assert sigma_matches(lr, case.event) == case.expect_match, (
         f"Sigma rule {'missed' if case.expect_match else 'fired on'}: {case.description}"
     )
 
 
 @pytest.mark.parametrize("lr,case", CASES)
-def test_wazuh_conversion_agrees(lr, case):
-    fired = simulate(convert_rule(lr), lr, case.event)
-    assert fired == case.expect_match, (
-        f"compiled Wazuh rule {'missed' if case.expect_match else 'fired on'}: {case.description}"
-    )
+def test_wazuh_alert(lr, case):
+    alert = WazuhSim(COMPILED).process(case.event, lr.logsource_key, 0.0)
+    got = alert.id if alert else None
+    ok = acceptable_ids(lr)
+    if case.expect_match:
+        assert got in ok, f"Wazuh would raise {got}, expected one of {sorted(ok)}: {case.description}"
+    else:
+        assert got not in ok, f"Wazuh would raise {got} on a true negative: {case.description}"
 
 
 def test_every_rule_has_tests():
-    missing = [lr.path.name for lr in RULES if not lr.tests]
-    assert not missing, f"rules without test events: {missing}"
+    missing = [lr.path.name for lr in RULES if not (lr.tests or lr.sequences)]
+    assert not missing, f"rules without tests: {missing}"

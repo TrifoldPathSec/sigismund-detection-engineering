@@ -1,0 +1,31 @@
+title: Akuma Self-Copy Executed as systemd-network-helper
+name: auditd_akuma_self_copy_executed
+id: f887feb0-cb03-418d-a34e-327556eb49e0
+status: test
+description: |
+  The Akuma sample copies itself to ~/.local/bin/systemd-network-helper and runs it, using a
+  name that looks like part of systemd. This is a more specific child of the
+  writable-directory execution rule.
+  Ported from white-scars rule 100907. Needs audit key mal_exec.
+references:
+  - https://attack.mitre.org/techniques/T1036/005/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_exec
+    exe|endswith: /.local/bin/systemd-network-helper
+  condition: selection
+falsepositives:
+  - Unknown
+level: critical
+wazuh:
+  id: 101124
+  parent: auditd_exec_from_writable_dir
+  description: Akuma self-copy executed as systemd-network-helper from ~/.local/bin

@@ -1,0 +1,8 @@
+true_positives:
+  - description: unprivileged systemctl edit fails to create a drop-in
+    event: {key: mal_persist, exe: /usr/bin/systemctl, directory: /etc/systemd/system, success: 'no'}
+true_negatives:
+  - description: successful write (handled by other rules)
+    event: {key: mal_persist, exe: /usr/bin/systemctl, directory: /etc/systemd/system, success: 'yes'}
+  - description: denied write to a cron dir (not covered by this rule)
+    event: {key: mal_persist, exe: /usr/bin/crontab, directory: /var/spool/cron/crontabs, success: 'no'}

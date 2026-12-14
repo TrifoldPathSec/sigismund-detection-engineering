@@ -1,0 +1,38 @@
+title: Flagged Email Carries a Risky Attachment
+name: sharrowkyn_risky_attachment
+id: 394ac931-7ce9-4981-805b-42c0ebc46fb2
+status: test
+description: |
+  A flagged email with a high or critical attachment finding (executable, macro document,
+  archive with an executable...). Emails where threat intel also hit are left to
+  sharrowkyn_intel_confirmed (higher level), because Wazuh raises one alert per event. The
+  original had the same precedence by listing the intel rule first.
+  Ported from sharrowkyn rule 100711.
+references:
+  - https://attack.mitre.org/techniques/T1566/001/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.initial-access
+  - attack.t1566.001
+logsource:
+  product: sharrowkyn
+  service: email
+detection:
+  selection:
+    sharrowkyn.verdict:
+      - suspicious
+      - likely_phishing
+      - phishing
+    sharrowkyn.risky_attachment: 'true'
+  filter_main_intel:
+    sharrowkyn.intel_malicious: 'true'
+  condition: selection and not filter_main_intel
+falsepositives:
+  - Internal mail with legitimate macro-enabled documents
+level: high
+wazuh:
+  id: 101134
+  level: 12
+  parent: sharrowkyn_email_flagged
+  description: flagged email carries a risky attachment ($(sharrowkyn.attachments))

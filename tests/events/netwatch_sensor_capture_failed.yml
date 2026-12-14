@@ -1,0 +1,6 @@
+true_positives:
+  - description: tcpdump died
+    event: {integration: netwatch, event_type: status, state: failed, error: "tcpdump exited 1"}
+true_negatives:
+  - description: normal start
+    event: {integration: netwatch, event_type: status, state: started}

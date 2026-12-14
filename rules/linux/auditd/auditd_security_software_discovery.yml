@@ -1,0 +1,27 @@
+title: Security Software Discovery via which
+name: auditd_security_software_discovery
+id: a5c2747f-7319-4631-832a-282e5ae9803d
+status: test
+description: |
+  which executed. Atomic Red Team and real scripts use it to check whether auditd, a Wazuh agent or an EDR binary is present.
+  Ported from iron-warriors rule 101005. Needs audit key iw_disc_security (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1518/001/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.discovery
+  - attack.t1518.001
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_disc_security
+  condition: selection
+falsepositives:
+  - Shell scripts checking for dependencies
+level: low
+wazuh:
+  id: 101114
+  description: security software discovery, $(audit.exe)

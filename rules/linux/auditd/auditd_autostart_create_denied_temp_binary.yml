@@ -1,0 +1,44 @@
+title: Denied Autostart Create by a Binary Running from a Temp or User Directory
+name: auditd_autostart_create_denied_temp_binary
+id: 9b1a3780-9731-4b2a-bfd6-5bc38665357c
+status: test
+description: |
+  The denied-create case where the process runs from /tmp, /dev/shm, /var/tmp, /run/shm or
+  ~/.local/bin. This is the white-scars Akuma sample running unprivileged.
+  Ported from white-scars rule 100913. Needs audit key mal_persist.
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.002
+  - attack.t1037.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_persist
+    success: 'no'
+    directory|startswith:
+      - /etc/systemd/system
+      - /etc/init.d
+      - /etc/rc
+  selection_path_tmp:
+    exe|startswith:
+      - /tmp/
+      - /dev/shm/
+      - /var/tmp/
+      - /run/shm/
+  selection_path_local:
+    exe|contains: /.local/bin/
+  condition: selection and 1 of selection_path_*
+falsepositives:
+  - Unknown
+level: critical
+wazuh:
+  id: 101123
+  parent: auditd_autostart_create_denied
+  description: denied attempt to plant an autostart file in $(audit.directory.name) by temp-dir binary $(audit.exe)

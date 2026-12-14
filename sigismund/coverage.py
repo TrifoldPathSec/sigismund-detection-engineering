@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 
+from sigismund import REPO_ROOT
 from sigismund.loader import LoadedRule
 from sigismund.wazuh import attack_ids
 
@@ -49,17 +50,27 @@ def markdown_table(rules: list[LoadedRule]) -> str:
         "",
         f"{len(rules)} rules, {len(technique_map(rules))} ATT&CK techniques.",
         "",
-        "| Technique | Rule | Level | Status | Wazuh id | Tests (TP/TN) |",
+        "Tests: true positives / true negatives, or matching / non-matching sequences for",
+        "correlation rules.",
+        "",
+        "| Technique | Rule | Level | Status | Wazuh id | Tests |",
         "|---|---|---|---|---|---|",
     ]
     for tid, rs in technique_map(rules).items():
         for r in rs:
-            ids = r.wazuh.get("ids") or [r.wazuh.get("id")]
-            tp = sum(t.expect_match for t in r.tests)
-            tn = sum(not t.expect_match for t in r.tests)
+            if r.is_correlation:
+                yes = sum(s.expect_match for s in r.sequences)
+                no = sum(not s.expect_match for s in r.sequences)
+                tests = f"{yes}/{no} seq"
+                title = f"{r.rule.title} *(correlation)*"
+            else:
+                yes = sum(t.expect_match for t in r.tests)
+                no = sum(not t.expect_match for t in r.tests)
+                tests = f"{yes}/{no}"
+                title = r.rule.title
             lines.append(
-                f"| {tid} | [{r.rule.title}](../rules/{r.path.relative_to(r.path.parents[2])}) "
+                f"| {tid} | [{title}](../{r.path.relative_to(REPO_ROOT)}) "
                 f"| {r.rule.level.name.lower()} | {r.rule.status.name.lower()} "
-                f"| {', '.join(str(i) for i in ids)} | {tp}/{tn} |"
+                f"| {', '.join(str(i) for i in r.wazuh_ids)} | {tests} |"
             )
     return "\n".join(lines) + "\n"

@@ -1,0 +1,29 @@
+title: DNS Query Answered with NXDOMAIN
+name: netwatch_dns_nxdomain
+id: b52c7176-775d-444a-9fba-fa6f0f096b8f
+status: test
+description: |
+  A DNS query seen by the kor-phaeron netwatch sensor that came back NXDOMAIN. This is
+  telemetry at level 3 that feeds netwatch_nxdomain_burst; one failed lookup means nothing.
+  Ported from kor-phaeron rule 100802. Hangs off kor-phaeron's base rule 100800.
+references:
+  - https://attack.mitre.org/techniques/T1568/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.command-and-control
+  - attack.t1568.002
+logsource:
+  product: kor-phaeron
+  service: netwatch
+detection:
+  selection:
+    event_type: dns
+    dns.rcode: NXDomain
+  condition: selection
+falsepositives:
+  - Typos, search-domain expansion, broken software retrying a dead hostname
+level: informational
+wazuh:
+  id: 101129
+  description: DNS query for $(dns.queryname) returned NXDOMAIN

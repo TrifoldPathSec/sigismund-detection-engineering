@@ -1,0 +1,10 @@
+true_positives:
+  - description: bot enables its service with systemctl
+    event: {key: mal_exec, exe: /usr/bin/systemctl, comm: systemctl}
+  - description: busybox from the system path
+    event: {key: mal_exec, exe: /usr/bin/busybox, comm: busybox}
+true_negatives:
+  - description: busybox dropped in /tmp (exec_from_writable_dir alerts instead)
+    event: {key: mal_exec, exe: /tmp/busybox, comm: busybox}
+  - description: ordinary command by the watched user
+    event: {key: mal_exec, exe: /usr/bin/ls, comm: ls}

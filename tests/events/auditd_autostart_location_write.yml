@@ -1,0 +1,8 @@
+true_positives:
+  - description: crontab entry added by root
+    event: {key: mal_persist, exe: /usr/bin/crontab, name: /var/spool/cron/crontabs/root, success: 'yes'}
+  - description: new file in /etc/cron.d
+    event: {key: mal_persist, exe: /usr/bin/cp, name: /etc/cron.d/backup, success: 'yes'}
+true_negatives:
+  - description: audit key from the iron-warriors shell profile watch
+    event: {key: iw_persist_shellcfg, exe: /usr/bin/bash, name: /etc/profile}

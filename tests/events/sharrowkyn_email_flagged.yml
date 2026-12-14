@@ -1,0 +1,8 @@
+true_positives:
+  - description: likely phishing, no intel, no attachment
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: likely_phishing, score: 68, from: a@paypa1.example, from_domain: paypa1.example, intel_malicious: 'false', risky_attachment: 'false'}}
+  - description: suspicious
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: suspicious, score: 35, from: b@x.example, from_domain: x.example, intel_malicious: 'false', risky_attachment: 'false'}}
+true_negatives:
+  - description: clean email
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: clean, score: 5, from: c@github.com, from_domain: github.com, intel_malicious: 'false', risky_attachment: 'false'}}

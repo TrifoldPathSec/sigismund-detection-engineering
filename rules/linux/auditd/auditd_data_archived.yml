@@ -1,0 +1,29 @@
+title: Data Staged into an Archive
+name: auditd_data_archived
+id: 555e66a1-5fcf-4dd6-bdbe-c02c11836ca5
+status: test
+description: |
+  tar, gzip, zip, bzip2 or xz executed: collected data is usually archived before exfiltration.
+  Ported from iron-warriors rule 101012. Needs audit key iw_archive (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1560/001/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.collection
+  - attack.t1560.001
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_archive
+  condition: selection
+falsepositives:
+  - Backups
+  - logrotate compressing old logs
+  - Package builds
+level: low
+wazuh:
+  id: 101117
+  description: data staged into an archive via $(audit.exe)

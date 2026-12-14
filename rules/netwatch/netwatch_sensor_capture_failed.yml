@@ -1,0 +1,29 @@
+title: Netwatch Sensor Capture Failed
+name: netwatch_sensor_capture_failed
+id: 17b47666-27ff-42f2-860a-dc783ec50ff6
+status: test
+description: |
+  The netwatch sensor reported that packet capture failed. Network visibility is gone until it
+  is restarted, which is also what an attacker killing the sensor looks like.
+  Ported from kor-phaeron rule 100811.
+references:
+  - https://attack.mitre.org/techniques/T1685/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: kor-phaeron
+  service: netwatch
+detection:
+  selection:
+    event_type: status
+    state: failed
+  condition: selection
+falsepositives:
+  - Interface going down (sleep, VPN reconnect), tcpdump permission errors after an OS update
+level: medium
+wazuh:
+  id: 101130
+  description: netwatch sensor capture failed ($(error))

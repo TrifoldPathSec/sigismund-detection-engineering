@@ -1,0 +1,8 @@
+true_positives:
+  - description: phishing with a URL VirusTotal knows
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 92, from: a@paypa1.example, from_domain: paypa1.example, intel_malicious: 'true', intel_hits: ["virustotal:url"], risky_attachment: 'false'}}
+  - description: intel and a risky attachment together (intel wins)
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 97, from: a@paypa1.example, from_domain: paypa1.example, intel_malicious: 'true', risky_attachment: 'true'}}
+true_negatives:
+  - description: intel hit but sharrowkyn scored it clean (stale intel)
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: clean, score: 10, from: d@old.example, from_domain: old.example, intel_malicious: 'true', risky_attachment: 'false'}}

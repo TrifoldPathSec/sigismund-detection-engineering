@@ -1,0 +1,27 @@
+title: Data Decoded with base64 or xxd
+name: auditd_deobfuscate_decode
+id: 58e735c2-08b9-48c5-9203-ee42006fbc3a
+status: test
+description: |
+  base64 or xxd executed. Droppers decode their next stage this way (echo ... | base64 -d | sh).
+  Ported from iron-warriors rule 101006. Needs audit key iw_deobfuscate (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1140/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.stealth
+  - attack.t1140
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_deobfuscate
+  condition: selection
+falsepositives:
+  - Developers and scripts encoding data legitimately
+level: low
+wazuh:
+  id: 101115
+  description: deobfuscate/decode via $(audit.exe)

@@ -1,0 +1,8 @@
+true_positives:
+  - description: tar czf loot.tgz /home
+    event: {key: iw_archive, exe: /usr/bin/tar, euid: "1000"}
+  - description: zip -r out.zip docs
+    event: {key: iw_archive, exe: /usr/bin/zip, euid: "1000"}
+true_negatives:
+  - description: base64 on the decode key
+    event: {key: iw_deobfuscate, exe: /usr/bin/base64, euid: "1000"}

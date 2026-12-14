@@ -3,6 +3,8 @@
   Source of truth: rules/**/*.yml (Sigma). Rebuild with:  python -m sigismund build
   Author: @alex_mh (TrifoldPathSec)
   Rule ids 101100-101199 are reserved for sigismund.
+  Depends on parent rules already on the manager: 80700 (Wazuh auditd),
+  100700 (sharrowkyn-phishing-analyzer), 100800 (kor-phaeron-netwatch).
 -->
 <group name="sigismund,sigma,">
   <rule id="101100" level="8">
@@ -99,13 +101,159 @@
       <id>T1204.002</id>
       <id>T1036.005</id>
     </mitre>
-    <group>sigma,execution,stealth,</group>
+    <group>sigma,execution,stealth,sg_101128_0,</group>
     <!-- sigma id 0ce43f55-1e3b-445a-b510-1bf6ea406bdd | auditd_exec_from_writable_dir.yml -->
   </rule>
-  <rule id="101109" level="10">
+  <rule id="101110" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_disc_system$)</field>
+    <description>sigismund: system information discovery, $(audit.exe)</description>
+    <mitre>
+      <id>T1082</id>
+    </mitre>
+    <group>sigma,discovery,</group>
+    <!-- sigma id 0526217a-3247-4d3b-b237-5b36c020cfc8 | auditd_system_info_discovery.yml -->
+  </rule>
+  <rule id="101111" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_disc_process$)</field>
+    <description>sigismund: process discovery, $(audit.exe)</description>
+    <mitre>
+      <id>T1057</id>
+    </mitre>
+    <group>sigma,discovery,</group>
+    <!-- sigma id cca4b1dc-1eb7-4fce-af1c-69ec78df847c | auditd_process_discovery.yml -->
+  </rule>
+  <rule id="101112" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_disc_network$)</field>
+    <description>sigismund: network connection discovery, $(audit.exe)</description>
+    <mitre>
+      <id>T1049</id>
+    </mitre>
+    <group>sigma,discovery,</group>
+    <!-- sigma id df436a8c-f37a-466e-8d7b-df154df5a070 | auditd_network_connection_discovery.yml -->
+  </rule>
+  <rule id="101113" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_disc_files$)</field>
+    <description>sigismund: file and directory discovery, $(audit.exe)</description>
+    <mitre>
+      <id>T1083</id>
+    </mitre>
+    <group>sigma,discovery,</group>
+    <!-- sigma id f41d04c6-424e-4f54-bbc0-4013c7287d27 | auditd_file_directory_discovery.yml -->
+  </rule>
+  <rule id="101114" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_disc_security$)</field>
+    <description>sigismund: security software discovery, $(audit.exe)</description>
+    <mitre>
+      <id>T1518.001</id>
+    </mitre>
+    <group>sigma,discovery,</group>
+    <!-- sigma id a5c2747f-7319-4631-832a-282e5ae9803d | auditd_security_software_discovery.yml -->
+  </rule>
+  <rule id="101115" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_deobfuscate$)</field>
+    <description>sigismund: deobfuscate/decode via $(audit.exe)</description>
+    <mitre>
+      <id>T1140</id>
+    </mitre>
+    <group>sigma,stealth,</group>
+    <!-- sigma id 58e735c2-08b9-48c5-9203-ee42006fbc3a | auditd_deobfuscate_decode.yml -->
+  </rule>
+  <rule id="101116" level="6">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_permmod$)</field>
+    <description>sigismund: file permission/attribute modification via $(audit.exe)</description>
+    <mitre>
+      <id>T1222.002</id>
+    </mitre>
+    <group>sigma,defense_impairment,</group>
+    <!-- sigma id 11b64a6c-b116-4a77-86b3-c0059d1bd284 | auditd_file_permission_modification.yml -->
+  </rule>
+  <rule id="101117" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^iw_archive$)</field>
+    <description>sigismund: data staged into an archive via $(audit.exe)</description>
+    <mitre>
+      <id>T1560.001</id>
+    </mitre>
+    <group>sigma,collection,</group>
+    <!-- sigma id 555e66a1-5fcf-4dd6-bdbe-c02c11836ca5 | auditd_data_archived.yml -->
+  </rule>
+  <rule id="101118" level="5">
     <if_sid>80700</if_sid>
     <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
-    <field name="audit.file.name" type="pcre2">(?i:^.*\.service$)</field>
+    <description>sigismund: write to an autostart location ($(audit.directory.name) $(audit.file.name)) by $(audit.exe)</description>
+    <mitre>
+      <id>T1543</id>
+      <id>T1037</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id 018d9024-c3e8-436b-9ab5-bde7d61bb57c | auditd_autostart_location_write.yml -->
+  </rule>
+  <rule id="101125" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_exec$)</field>
+    <field name="audit.command" type="pcre2">(?i:^systemctl$)|(?i:^nvram$)|(?i:^busybox$)</field>
+    <field name="audit.exe" type="pcre2" negate="yes">(?:^(/tmp/|/dev/shm/|/var/tmp/|/run/shm/)|/\.local/bin/)</field>
+    <description>sigismund: watched user ran $(audit.command), a common bot persistence/loader helper</description>
+    <mitre>
+      <id>T1543.002</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>sigma,persistence,execution,</group>
+    <!-- sigma id 2c30ee29-1331-4537-9876-97fc25d96eef | auditd_bot_helper_executed.yml -->
+  </rule>
+  <rule id="101126" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.syscall" type="pcre2">(?i:^129$)|(?i:^130$)|(?i:^131$)</field>
+    <description>sigismund: watched user kill() syscall by $(audit.exe)</description>
+    <mitre>
+      <id>T1489</id>
+    </mitre>
+    <group>sigma,impact,sg_101127_0,</group>
+    <!-- sigma id 89712387-7900-4595-b71e-837267545b6b | auditd_process_kill_syscall.yml -->
+  </rule>
+  <rule id="101129" level="3">
+    <if_sid>100800</if_sid>
+    <field name="event_type" type="pcre2">(?i:^dns$)</field>
+    <field name="dns.rcode" type="pcre2">(?i:^NXDomain$)</field>
+    <description>sigismund: DNS query for $(dns.queryname) returned NXDOMAIN</description>
+    <mitre>
+      <id>T1568.002</id>
+    </mitre>
+    <group>sigma,command_and_control,sg_101131_0,</group>
+    <!-- sigma id b52c7176-775d-444a-9fba-fa6f0f096b8f | netwatch_dns_nxdomain.yml -->
+  </rule>
+  <rule id="101130" level="7">
+    <if_sid>100800</if_sid>
+    <field name="event_type" type="pcre2">(?i:^status$)</field>
+    <field name="state" type="pcre2">(?i:^failed$)</field>
+    <description>sigismund: netwatch sensor capture failed ($(error))</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>sigma,defense_impairment,</group>
+    <!-- sigma id 17b47666-27ff-42f2-860a-dc783ec50ff6 | netwatch_sensor_capture_failed.yml -->
+  </rule>
+  <rule id="101132" level="7">
+    <if_sid>100700</if_sid>
+    <field name="sharrowkyn.verdict" type="pcre2">(?i:^suspicious$)|(?i:^likely_phishing$)|(?i:^phishing$)</field>
+    <description>sigismund: $(sharrowkyn.verdict) email from $(sharrowkyn.from) - $(sharrowkyn.top_finding) (score $(sharrowkyn.score)/100)</description>
+    <mitre>
+      <id>T1566</id>
+    </mitre>
+    <group>sigma,initial_access,sg_101135_0,</group>
+    <!-- sigma id 456027f7-abde-4d2b-8c15-94c74e911d2d | sharrowkyn_email_flagged.yml -->
+  </rule>
+  <rule id="101109" level="10">
+    <if_sid>101118</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
+    <field name="audit.file.name" type="pcre2">^(?=[\s\S]*?(?:(?i:^.*\.service$)))(?![\s\S]*?(?:(?i:^.*systemd-network-helper\.service.*$)))</field>
     <field name="audit.exe" type="pcre2">(?i:^/tmp/.*$)|(?i:^/dev/shm/.*$)|(?i:^/var/tmp/.*$)|(?i:^/run/shm/.*$)|(?i:^.*/\.local/bin/.*$)</field>
     <description>sigismund: systemd unit $(audit.file.name) written by temp-dir binary $(audit.exe)</description>
     <mitre>
@@ -113,5 +261,146 @@
     </mitre>
     <group>sigma,persistence,privilege_escalation,</group>
     <!-- sigma id b4b931e0-d762-4087-9983-382fbab87bbb | auditd_systemd_unit_written_by_temp_binary.yml -->
+  </rule>
+  <rule id="101119" level="12">
+    <if_sid>101118</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
+    <field name="audit.file.name" type="pcre2">(?i:^.*systemd-network-helper\.service.*$)</field>
+    <field name="audit.syscall" type="pcre2" negate="yes">(?i:^35$)</field>
+    <description>sigismund: Akuma persistence, fake systemd-network-helper.service written by $(audit.exe)</description>
+    <mitre>
+      <id>T1543.002</id>
+      <id>T1036.005</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,stealth,</group>
+    <!-- sigma id 62c1ad16-49b4-4216-80c4-5cd6909cc96a | auditd_akuma_fake_systemd_unit.yml -->
+  </rule>
+  <rule id="101120" level="10">
+    <if_sid>101118</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
+    <field name="audit.file.name" type="pcre2">(?i:^.*/S99system$)</field>
+    <field name="audit.syscall" type="pcre2" negate="yes">(?i:^35$)</field>
+    <description>sigismund: Mirai-style SysV init script S99system written by $(audit.exe)</description>
+    <mitre>
+      <id>T1037.004</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id 34cc030d-32f4-43cc-b376-25e8e0e44dd1 | auditd_mirai_s99system_init_script.yml -->
+  </rule>
+  <rule id="101121" level="10">
+    <if_sid>101118</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
+    <field name="audit.file.name" type="pcre2">(?i:^.*/rc\.local$)</field>
+    <description>sigismund: rc.local modified by $(audit.exe)</description>
+    <mitre>
+      <id>T1037.004</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id fabcf44f-ef9e-4c2c-bfb3-876b7d5a5afe | auditd_rc_local_modified.yml -->
+  </rule>
+  <rule id="101122" level="10">
+    <if_sid>101118</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
+    <field name="audit.success" type="pcre2">(?i:^no$)</field>
+    <field name="audit.directory.name" type="pcre2">(?i:^/etc/systemd/system.*$)|(?i:^/etc/init\.d.*$)|(?i:^/etc/rc.*$)</field>
+    <description>sigismund: denied attempt to create an autostart file in $(audit.directory.name) by $(audit.exe)</description>
+    <mitre>
+      <id>T1543.002</id>
+      <id>T1037.004</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id 3078b4d4-c7de-4430-a7c5-a0006f0a06a7 | auditd_autostart_create_denied.yml -->
+  </rule>
+  <rule id="101124" level="12">
+    <if_sid>101108</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_exec$)</field>
+    <field name="audit.exe" type="pcre2">(?i:^.*/\.local/bin/systemd-network-helper$)</field>
+    <description>sigismund: Akuma self-copy executed as systemd-network-helper from ~/.local/bin</description>
+    <mitre>
+      <id>T1036.005</id>
+    </mitre>
+    <group>sigma,stealth,sg_101128_0,</group>
+    <!-- sigma id f887feb0-cb03-418d-a34e-327556eb49e0 | auditd_akuma_self_copy_executed.yml -->
+  </rule>
+  <rule id="101133" level="14">
+    <if_sid>101132</if_sid>
+    <field name="sharrowkyn.verdict" type="pcre2">(?i:^suspicious$)|(?i:^likely_phishing$)|(?i:^phishing$)</field>
+    <field name="sharrowkyn.intel_malicious" type="pcre2">(?i:^true$)</field>
+    <description>sigismund: threat intel confirms malicious indicator in email from $(sharrowkyn.from) ($(sharrowkyn.intel_hits))</description>
+    <mitre>
+      <id>T1566.001</id>
+      <id>T1566.002</id>
+    </mitre>
+    <group>sigma,initial_access,sg_101135_0,</group>
+    <!-- sigma id af7d0bc6-221f-4f93-9aba-202b5a9b2ca9 | sharrowkyn_intel_confirmed.yml -->
+  </rule>
+  <rule id="101134" level="12">
+    <if_sid>101132</if_sid>
+    <field name="sharrowkyn.verdict" type="pcre2">(?i:^suspicious$)|(?i:^likely_phishing$)|(?i:^phishing$)</field>
+    <field name="sharrowkyn.risky_attachment" type="pcre2">(?i:^true$)</field>
+    <field name="sharrowkyn.intel_malicious" type="pcre2" negate="yes">(?i:^true$)</field>
+    <description>sigismund: flagged email carries a risky attachment ($(sharrowkyn.attachments))</description>
+    <mitre>
+      <id>T1566.001</id>
+    </mitre>
+    <group>sigma,initial_access,sg_101135_0,</group>
+    <!-- sigma id 394ac931-7ce9-4981-805b-42c0ebc46fb2 | sharrowkyn_risky_attachment.yml -->
+  </rule>
+  <rule id="101123" level="12">
+    <if_sid>101122</if_sid>
+    <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
+    <field name="audit.success" type="pcre2">(?i:^no$)</field>
+    <field name="audit.directory.name" type="pcre2">(?i:^/etc/systemd/system.*$)|(?i:^/etc/init\.d.*$)|(?i:^/etc/rc.*$)</field>
+    <field name="audit.exe" type="pcre2">(?i:^/tmp/.*$)|(?i:^/dev/shm/.*$)|(?i:^/var/tmp/.*$)|(?i:^/run/shm/.*$)|(?i:^.*/\.local/bin/.*$)</field>
+    <description>sigismund: denied attempt to plant an autostart file in $(audit.directory.name) by temp-dir binary $(audit.exe)</description>
+    <mitre>
+      <id>T1543.002</id>
+      <id>T1037.004</id>
+    </mitre>
+    <group>sigma,persistence,privilege_escalation,</group>
+    <!-- sigma id 9b1a3780-9731-4b2a-bfd6-5bc38665357c | auditd_autostart_create_denied_temp_binary.yml -->
+  </rule>
+  <rule id="101127" level="7" frequency="20" timeframe="60">
+    <if_matched_group>sg_101127_0</if_matched_group>
+    <same_field>audit.exe</same_field>
+    <description>sigismund: burst of process kills by $(audit.exe), competitor-killer behaviour</description>
+    <mitre>
+      <id>T1489</id>
+      <id>T1057</id>
+    </mitre>
+    <group>sigma,correlation,impact,discovery,</group>
+    <!-- sigma id 1d7e4496-3018-4ae1-a925-344894b04c3a | auditd_process_kill_burst.yml -->
+  </rule>
+  <rule id="101128" level="14" timeframe="300">
+    <if_sid>101118, 101119, 101122, 101123, 101120, 101121, 101109</if_sid>
+    <if_matched_group>sg_101128_0</if_matched_group>
+    <description>sigismund: CORRELATED - temp-dir execution followed by autostart persistence within 5 minutes</description>
+    <mitre>
+      <id>T1543.002</id>
+      <id>T1037.004</id>
+      <id>T1036.005</id>
+    </mitre>
+    <group>sigma,correlation,persistence,stealth,</group>
+    <!-- sigma id d752aabe-d9de-49a1-998c-57156eafa718 | auditd_temp_exec_then_autostart_write.yml -->
+  </rule>
+  <rule id="101131" level="8" frequency="20" timeframe="60">
+    <if_matched_group>sg_101131_0</if_matched_group>
+    <same_srcip />
+    <description>sigismund: burst of NXDOMAIN answers from $(srcip) (possible DGA malware)</description>
+    <mitre>
+      <id>T1568.002</id>
+    </mitre>
+    <group>sigma,correlation,command_and_control,</group>
+    <!-- sigma id 03002c85-974a-4eb8-95d8-cc423e9bdd37 | netwatch_nxdomain_burst.yml -->
+  </rule>
+  <rule id="101135" level="13" frequency="3" timeframe="600">
+    <if_matched_group>sg_101135_0</if_matched_group>
+    <same_field>sharrowkyn.from_domain</same_field>
+    <description>sigismund: phishing campaign - 3+ flagged emails from $(sharrowkyn.from_domain) within 10 minutes</description>
+    <mitre>
+      <id>T1566</id>
+    </mitre>
+    <group>sigma,correlation,initial_access,</group>
+    <!-- sigma id ec78ac22-d503-4885-ad08-11bb5b4b15a6 | sharrowkyn_phishing_campaign.yml -->
   </rule>
 </group>

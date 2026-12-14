@@ -1,0 +1,31 @@
+title: Burst of Process Kills by One Binary - Competitor-Killer Behaviour
+id: 1d7e4496-3018-4ae1-a925-344894b04c3a
+status: test
+description: |
+  20 or more kill() calls from the same executable within 60 seconds. Mirai-family bots kill
+  competing malware and anything bound to telnet/ssh ports right after they start.
+  Ported from white-scars rule 100910 (frequency 20 / 60 s, same audit.exe).
+references:
+  - https://attack.mitre.org/techniques/T1489/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.impact
+  - attack.discovery
+  - attack.t1489
+  - attack.t1057
+correlation:
+  type: event_count
+  rules:
+    - auditd_process_kill_syscall
+  group-by:
+    - exe
+  timespan: 60s
+  condition:
+    gte: 20
+falsepositives:
+  - Service managers stopping many workers at shutdown
+level: medium
+wazuh:
+  id: 101127
+  description: burst of process kills by $(audit.exe), competitor-killer behaviour

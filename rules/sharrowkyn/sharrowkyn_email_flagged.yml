@@ -1,0 +1,32 @@
+title: Email Flagged by Sharrowkyn as Suspicious or Phishing
+name: sharrowkyn_email_flagged
+id: 456027f7-abde-4d2b-8c15-94c74e911d2d
+status: test
+description: |
+  Sharrowkyn scored an email suspicious, likely_phishing or phishing. This is the parent of
+  the threat-intel and attachment escalations, and the rule the campaign correlation counts.
+  Ported from sharrowkyn rules 100702-100704, merged into one. Use the score in the
+  description to tell them apart. Hangs off sharrowkyn's base rule 100700.
+references:
+  - https://attack.mitre.org/techniques/T1566/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.initial-access
+  - attack.t1566
+logsource:
+  product: sharrowkyn
+  service: email
+detection:
+  selection:
+    sharrowkyn.verdict:
+      - suspicious
+      - likely_phishing
+      - phishing
+  condition: selection
+falsepositives:
+  - Legitimate bulk mail with tracking links and mismatched senders
+level: medium
+wazuh:
+  id: 101132
+  description: $(sharrowkyn.verdict) email from $(sharrowkyn.from) - $(sharrowkyn.top_finding) (score $(sharrowkyn.score)/100)

@@ -1,0 +1,85 @@
+sequences:
+  - description: 20 NXDOMAINs in 38 s from one host
+    expect_match: true
+    events:
+      - {offset: 0, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga0.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 2, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga1.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 4, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga2.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 6, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga3.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 8, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga4.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 10, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga5.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 12, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga6.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 14, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga7.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 16, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga8.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 18, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga9.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 20, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga10.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 22, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga11.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 24, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga12.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 26, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga13.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 28, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga14.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 30, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga15.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 32, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga16.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 34, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga17.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 36, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga18.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 38, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga19.example, qtype: A, rcode: NXDomain}}}
+  - description: 30 NXDOMAINs split across two hosts (15 each)
+    expect_match: false
+    events:
+      - {offset: 0, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga0.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 1, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga1.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 2, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga2.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 3, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga3.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 4, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga4.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 5, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga5.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 6, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga6.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 7, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga7.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 8, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga8.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 9, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga9.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 10, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga10.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 11, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga11.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 12, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga12.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 13, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga13.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 14, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga14.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 15, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga15.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 16, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga16.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 17, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga17.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 18, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga18.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 19, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga19.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 20, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga20.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 21, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga21.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 22, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga22.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 23, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga23.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 24, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga24.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 25, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga25.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 26, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga26.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 27, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga27.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 28, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.6, dns: {queryname: dga28.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 29, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga29.example, qtype: A, rcode: NXDomain}}}
+  - description: 15 NXDOMAINs plus 10 successful lookups
+    expect_match: false
+    events:
+      - {offset: 0, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga0.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 1, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga1.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 2, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga2.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 3, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga3.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 4, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga4.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 5, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga5.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 6, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga6.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 7, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga7.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 8, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga8.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 9, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga9.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 10, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga10.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 11, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga11.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 12, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga12.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 13, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga13.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 14, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: dga14.example, qtype: A, rcode: NXDomain}}}
+      - {offset: 15, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok0.example, qtype: A, rcode: NoError}}}
+      - {offset: 16, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok1.example, qtype: A, rcode: NoError}}}
+      - {offset: 17, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok2.example, qtype: A, rcode: NoError}}}
+      - {offset: 18, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok3.example, qtype: A, rcode: NoError}}}
+      - {offset: 19, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok4.example, qtype: A, rcode: NoError}}}
+      - {offset: 20, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok5.example, qtype: A, rcode: NoError}}}
+      - {offset: 21, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok6.example, qtype: A, rcode: NoError}}}
+      - {offset: 22, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok7.example, qtype: A, rcode: NoError}}}
+      - {offset: 23, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok8.example, qtype: A, rcode: NoError}}}
+      - {offset: 24, event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: ok9.example, qtype: A, rcode: NoError}}}

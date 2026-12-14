@@ -1,0 +1,32 @@
+title: Phishing Campaign - Repeated Flagged Emails from One Sender Domain
+id: ec78ac22-d503-4885-ad08-11bb5b4b15a6
+status: test
+description: |
+  Three or more flagged emails from the same sender domain within 10 minutes.
+  Ported from sharrowkyn rule 100715. The original counted only likely_phishing/phishing
+  verdicts; this counts every flagged email (suspicious included), because the base rule is
+  now one merged rule. Only the parent rule is referenced: its children's events match it in
+  Sigma too, and referencing them as well would count one email twice.
+references:
+  - https://attack.mitre.org/techniques/T1566/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.initial-access
+  - attack.t1566
+correlation:
+  type: event_count
+  rules:
+    - sharrowkyn_email_flagged
+  group-by:
+    - sharrowkyn.from_domain
+  timespan: 10m
+  condition:
+    gte: 3
+falsepositives:
+  - A legitimate newsletter sender with poor authentication setup
+level: high
+wazuh:
+  id: 101135
+  level: 13
+  description: phishing campaign - 3+ flagged emails from $(sharrowkyn.from_domain) within 10 minutes

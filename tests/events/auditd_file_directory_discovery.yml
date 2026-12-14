@@ -1,0 +1,8 @@
+true_positives:
+  - description: find / -name *.pem
+    event: {key: iw_disc_files, exe: /usr/bin/find, euid: "1000"}
+  - description: locate id_rsa
+    event: {key: iw_disc_files, exe: /usr/bin/locate, euid: "1000"}
+true_negatives:
+  - description: which is security software discovery, different key
+    event: {key: iw_disc_security, exe: /usr/bin/which, euid: "1000"}

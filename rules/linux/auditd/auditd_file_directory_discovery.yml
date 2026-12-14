@@ -1,0 +1,28 @@
+title: File and Directory Discovery Tool Executed
+name: auditd_file_directory_discovery
+id: f41d04c6-424e-4f54-bbc0-4013c7287d27
+status: test
+description: |
+  find, locate or tree executed. Very common in normal use; useful mainly for hunting and as context for other alerts.
+  Ported from iron-warriors rule 101004. Needs audit key iw_disc_files (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1083/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.discovery
+  - attack.t1083
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_disc_files
+  condition: selection
+falsepositives:
+  - Almost any interactive shell session
+  - Package maintainer scripts
+level: low
+wazuh:
+  id: 101113
+  description: file and directory discovery, $(audit.exe)

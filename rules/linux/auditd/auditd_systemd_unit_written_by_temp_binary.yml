@@ -1,10 +1,13 @@
 title: Systemd Unit Written by a Binary Running from a Temp or User Directory
+name: auditd_systemd_unit_written_by_temp_binary
 id: b4b931e0-d762-4087-9983-382fbab87bbb
 status: test
 description: |
   A .service file written in an autostart location by a process whose executable lives in a
   temp or user-local directory. Package managers and systemctl write units from /usr; a
   dropper writing its own unit from /tmp is the persistence step of most Linux bots.
+  The Akuma unit name is left to auditd_akuma_fake_systemd_unit (critical): both are children
+  of auditd_autostart_location_write and Wazuh raises one alert per event.
   Ported from white-scars rule 100904. Needs audit key mal_persist.
 references:
   - https://attack.mitre.org/techniques/T1543/002/
@@ -29,10 +32,13 @@ detection:
       - /run/shm/
   selection_path_local:
     exe|contains: /.local/bin/
-  condition: selection_key and 1 of selection_path_*
+  filter_main_akuma:
+    name|contains: systemd-network-helper.service
+  condition: selection_key and 1 of selection_path_* and not filter_main_akuma
 falsepositives:
   - Unknown
 level: high
 wazuh:
   id: 101109
+  parent: auditd_autostart_location_write
   description: systemd unit $(audit.file.name) written by temp-dir binary $(audit.exe)

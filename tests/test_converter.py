@@ -8,12 +8,19 @@ import yaml
 from sigma.rule import SigmaRule
 
 from sigismund.loader import LoadedRule
-from sigismund.wazuh import ConversionError, convert_rule, rule_dnf, simulate
+from sigismund.wazuh import ConversionError, WazuhSim, convert_rule, rule_dnf
+
+AUDITD = (None, "linux", "auditd")
+
+
+def simulate(els, lr, event):
+    return WazuhSim(els).process(event, AUDITD, 0.0) is not None
 
 
 def make(detection: str, wazuh: str = "wazuh: {id: 101199}") -> LoadedRule:
     head = textwrap.dedent("""\
         title: t
+        name: t
         id: 5d0f9c1e-0000-4000-8000-000000000001
         status: test
         author: "@alex_mh"
@@ -26,7 +33,7 @@ def make(detection: str, wazuh: str = "wazuh: {id: 101199}") -> LoadedRule:
 
 
 def fields(el):
-    return [(f.get("name"), f.get("negate"), f.text) for f in el.findall("field")]
+    return [(n, "yes" if neg else None, rx) for n, rx, neg in el.fields]
 
 
 def test_list_values_become_one_alternation():
@@ -105,3 +112,17 @@ def test_regex_special_chars_in_plain_values_are_escaped():
     [el] = convert_rule(lr)
     assert simulate([el], lr, {"name": "/etc/systemd/system/a.service"})
     assert not simulate([el], lr, {"name": "/etc/systemd/system/aXservice"})
+
+
+def test_same_field_twice_becomes_lookaheads():
+    lr = make("""\
+        sel:
+          name|endswith: .service
+        filt:
+          name|contains: helper
+        condition: sel and not filt""")
+    [el] = convert_rule(lr)
+    assert len(el.fields) == 1 and el.fields[0][1].startswith("^(?=")
+    assert simulate([el], lr, {"name": "/etc/systemd/system/nginx.service"})
+    assert not simulate([el], lr, {"name": "/etc/systemd/system/my-helper.service"})
+    assert not simulate([el], lr, {"name": "/etc/cron.d/job"})

@@ -1,4 +1,5 @@
 title: System Log Opened for Write or Cleared by a Non-Logging Process
+name: auditd_system_log_cleared
 id: 14cae270-916e-4339-b0f2-e4e874d1702c
 status: test
 description: |

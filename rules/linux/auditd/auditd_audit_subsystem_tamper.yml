@@ -1,4 +1,5 @@
 title: Linux Audit Subsystem Tampering
+name: auditd_audit_subsystem_tamper
 id: e06d902e-6c2f-4c89-9813-04445ac208ca
 status: test
 description: |

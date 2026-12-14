@@ -1,0 +1,10 @@
+true_positives:
+  - description: kill() (129)
+    event: {syscall: '129', exe: /tmp/akuma.arm7}
+  - description: tgkill() (131)
+    event: {syscall: '131', exe: /tmp/akuma.arm7}
+true_negatives:
+  - description: openat (56)
+    event: {syscall: '56', exe: /tmp/akuma.arm7}
+  - description: syscall 1290 must not match 129 (anchoring)
+    event: {syscall: '1290', exe: /tmp/akuma.arm7}

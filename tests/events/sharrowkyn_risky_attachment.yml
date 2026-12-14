@@ -1,0 +1,8 @@
+true_positives:
+  - description: invoice.iso attachment, no intel hit
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: likely_phishing, score: 74, from: e@billing.example, from_domain: billing.example, intel_malicious: 'false', risky_attachment: 'true', attachments: [invoice.iso]}}
+true_negatives:
+  - description: risky attachment AND intel (left to the intel rule)
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: phishing, score: 97, from: a@paypa1.example, from_domain: paypa1.example, intel_malicious: 'true', risky_attachment: 'true'}}
+  - description: clean email with a macro doc from HR
+    event: {integration: sharrowkyn, sharrowkyn: {verdict: clean, score: 12, from: hr@corp.example, from_domain: corp.example, intel_malicious: 'false', risky_attachment: 'true'}}

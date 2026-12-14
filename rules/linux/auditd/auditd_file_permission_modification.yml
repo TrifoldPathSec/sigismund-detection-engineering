@@ -1,0 +1,29 @@
+title: File Permission or Attribute Modification
+name: auditd_file_permission_modification
+id: 11b64a6c-b116-4a77-86b3-c0059d1bd284
+status: test
+description: |
+  chmod, chattr or chown executed. Used to make a dropped payload executable (chmod +x) or to lock files with chattr +i.
+  Ported from iron-warriors rule 101007. Needs audit key iw_permmod (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1222/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.defense-impairment
+  - attack.t1222.002
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_permmod
+  condition: selection
+falsepositives:
+  - Installers and deploy scripts
+  - Administrators
+level: low
+wazuh:
+  id: 101116
+  level: 6
+  description: file permission/attribute modification via $(audit.exe)

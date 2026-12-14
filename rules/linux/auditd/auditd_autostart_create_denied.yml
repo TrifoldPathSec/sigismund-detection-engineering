@@ -1,0 +1,38 @@
+title: Denied Attempt to Create a File in an Autostart Directory
+name: auditd_autostart_create_denied
+id: 3078b4d4-c7de-4430-a7c5-a0006f0a06a7
+status: test
+description: |
+  A create in /etc/systemd/system, /etc/init.d or /etc/rc* that failed. When a create is denied
+  (EACCES), auditd only records the parent directory, so the file name is empty and the
+  name-based persistence rules can't match. This catches the attempt. An unprivileged bot
+  trying to persist looks exactly like this.
+  Ported from white-scars rule 100912. Needs audit key mal_persist.
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.002
+  - attack.t1037.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_persist
+    success: 'no'
+    directory|startswith:
+      - /etc/systemd/system
+      - /etc/init.d
+      - /etc/rc
+  condition: selection
+falsepositives:
+  - A user running systemctl edit or an installer without sudo
+level: high
+wazuh:
+  id: 101122
+  parent: auditd_autostart_location_write
+  description: denied attempt to create an autostart file in $(audit.directory.name) by $(audit.exe)

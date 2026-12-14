@@ -1,0 +1,31 @@
+title: rc.local Modified
+name: auditd_rc_local_modified
+id: fabcf44f-ef9e-4c2c-bfb3-876b7d5a5afe
+status: test
+description: |
+  /etc/rc.local written. Modern distributions rarely use it, so a write is unusual; whatever
+  is in it runs as root at boot.
+  Ported from white-scars rule 100903. Needs audit key mal_persist.
+references:
+  - https://attack.mitre.org/techniques/T1037/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1037.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_persist
+    name|endswith: /rc.local
+  condition: selection
+falsepositives:
+  - Administrators on systems that still use rc.local
+level: high
+wazuh:
+  id: 101121
+  parent: auditd_autostart_location_write
+  description: rc.local modified by $(audit.exe)

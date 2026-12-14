@@ -1,0 +1,8 @@
+true_positives:
+  - description: ss -tunap
+    event: {key: iw_disc_network, exe: /usr/bin/ss, euid: "1000"}
+  - description: netstat -an
+    event: {key: iw_disc_network, exe: /usr/bin/netstat, euid: "1000"}
+true_negatives:
+  - description: find is file discovery, different key
+    event: {key: iw_disc_files, exe: /usr/bin/find, euid: "1000"}

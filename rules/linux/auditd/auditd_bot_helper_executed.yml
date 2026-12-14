@@ -1,0 +1,40 @@
+title: Bot Persistence or Loader Helper Executed by the Watched User
+name: auditd_bot_helper_executed
+id: 2c30ee29-1331-4537-9876-97fc25d96eef
+status: test
+description: |
+  systemctl, nvram or busybox run by the user that mal_exec audits (the detonation user in
+  white-scars). IoT bots call these to install themselves or to unpack a loader. Binaries
+  running from writable directories are excluded because auditd_exec_from_writable_dir
+  already alerts on them at a higher level, and Wazuh raises one alert per event.
+  Ported from white-scars rule 100908. Needs audit key mal_exec.
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+  - https://attack.mitre.org/techniques/T1059/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1543.002
+  - attack.t1059.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: mal_exec
+    comm:
+      - systemctl
+      - nvram
+      - busybox
+  filter_main_writable_dir:
+    exe|re: '^(/tmp/|/dev/shm/|/var/tmp/|/run/shm/)|/\.local/bin/'
+  condition: selection and not filter_main_writable_dir
+falsepositives:
+  - The watched user checking service status with systemctl
+level: high
+wazuh:
+  id: 101125
+  level: 8
+  description: watched user ran $(audit.command), a common bot persistence/loader helper

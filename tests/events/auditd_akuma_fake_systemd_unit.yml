@@ -1,0 +1,10 @@
+true_positives:
+  - description: Akuma writes the unit (openat, syscall 56)
+    event: {key: mal_persist, exe: /tmp/akuma.arm7, name: /etc/systemd/system/systemd-network-helper.service, syscall: '56', success: 'yes'}
+  - description: written by a non-temp process (cp) still matches on the name
+    event: {key: mal_persist, exe: /usr/bin/cp, name: /etc/systemd/system/systemd-network-helper.service, syscall: '56', success: 'yes'}
+true_negatives:
+  - description: cleanup deletes the unit (unlinkat, syscall 35)
+    event: {key: mal_persist, exe: /usr/bin/rm, name: /etc/systemd/system/systemd-network-helper.service, syscall: '35', success: 'yes'}
+  - description: the real systemd-networkd unit
+    event: {key: mal_persist, exe: /usr/bin/systemctl, name: /etc/systemd/system/systemd-networkd.service, syscall: '56', success: 'yes'}

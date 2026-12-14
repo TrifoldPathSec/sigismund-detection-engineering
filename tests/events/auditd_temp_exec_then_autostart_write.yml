@@ -1,0 +1,26 @@
+sequences:
+  - description: Akuma runs from /tmp, 40 s later writes its unit
+    expect_match: true
+    events:
+      - {offset: 0, event: {key: mal_exec, exe: /tmp/akuma.arm7, comm: akuma.arm7}}
+      - {offset: 40, event: {key: mal_persist, exe: /tmp/akuma.arm7, name: /etc/systemd/system/systemd-network-helper.service, syscall: '56', success: 'yes'}}
+  - description: self-copy (deeper rule 101124) then denied init.d create
+    expect_match: true
+    events:
+      - {offset: 0, event: {key: mal_exec, exe: /home/detonate/.local/bin/systemd-network-helper, comm: systemd-netw}}
+      - {offset: 100, event: {key: mal_persist, exe: /home/detonate/.local/bin/systemd-network-helper, directory: /etc/init.d, success: 'no'}}
+  - description: persistence write 6 minutes after the temp execution
+    expect_match: false
+    events:
+      - {offset: 0, event: {key: mal_exec, exe: /tmp/akuma.arm7, comm: akuma.arm7}}
+      - {offset: 360, event: {key: mal_persist, exe: /usr/bin/crontab, name: /var/spool/cron/crontabs/root, success: 'yes'}}
+  - description: wrong order (persistence first)
+    expect_match: false
+    events:
+      - {offset: 0, event: {key: mal_persist, exe: /usr/bin/crontab, name: /var/spool/cron/crontabs/root, success: 'yes'}}
+      - {offset: 30, event: {key: mal_exec, exe: /tmp/akuma.arm7, comm: akuma.arm7}}
+  - description: normal execution then a crontab edit
+    expect_match: false
+    events:
+      - {offset: 0, event: {key: mal_exec, exe: /usr/bin/ls, comm: ls}}
+      - {offset: 30, event: {key: mal_persist, exe: /usr/bin/crontab, name: /var/spool/cron/crontabs/root, success: 'yes'}}

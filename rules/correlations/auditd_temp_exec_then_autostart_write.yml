@@ -1,0 +1,35 @@
+title: Execution from a Temp Directory Followed by Autostart Persistence
+id: d752aabe-d9de-49a1-998c-57156eafa718
+status: test
+description: |
+  A binary runs from a world-writable or user-local directory, then within 5 minutes
+  something is written (or a write is attempted) in an autostart location. That is a
+  dropper establishing persistence.
+  Ported from white-scars rule 100911, which only escalated three specific persistence
+  rules. This version follows any autostart write: Sigma correlations can't express "A then
+  (B or C or D)", and the broader form also catches persistence the sample analysis didn't
+  predict.
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+  - https://attack.mitre.org/techniques/T1037/004/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.stealth
+  - attack.t1543.002
+  - attack.t1037.004
+  - attack.t1036.005
+correlation:
+  type: temporal_ordered
+  rules:
+    - auditd_exec_from_writable_dir
+    - auditd_autostart_location_write
+  timespan: 5m
+falsepositives:
+  - An installer unpacked to /tmp that then writes a systemd unit
+level: critical
+wazuh:
+  id: 101128
+  level: 14
+  description: CORRELATED - temp-dir execution followed by autostart persistence within 5 minutes

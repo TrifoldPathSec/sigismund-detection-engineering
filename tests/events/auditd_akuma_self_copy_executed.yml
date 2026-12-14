@@ -1,0 +1,8 @@
+true_positives:
+  - description: self-copy started
+    event: {key: mal_exec, exe: /home/detonate/.local/bin/systemd-network-helper, comm: systemd-netw}
+true_negatives:
+  - description: the real systemd-networkd
+    event: {key: mal_exec, exe: /usr/lib/systemd/systemd-networkd, comm: systemd-network}
+  - description: some other tool in ~/.local/bin (parent rule only)
+    event: {key: mal_exec, exe: /home/detonate/.local/bin/httpie, comm: httpie}

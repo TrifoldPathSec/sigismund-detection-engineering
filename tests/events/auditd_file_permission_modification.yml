@@ -1,0 +1,8 @@
+true_positives:
+  - description: chmod +x /tmp/payload
+    event: {key: iw_permmod, exe: /usr/bin/chmod, euid: "1000"}
+  - description: chattr +i to lock a file
+    event: {key: iw_permmod, exe: /usr/bin/chattr, euid: "1000"}
+true_negatives:
+  - description: tar on the archive key
+    event: {key: iw_archive, exe: /usr/bin/tar, euid: "1000"}

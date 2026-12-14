@@ -1,0 +1,8 @@
+true_positives:
+  - description: base64 -d payload
+    event: {key: iw_deobfuscate, exe: /usr/bin/base64, euid: "1000"}
+  - description: xxd -r -p hex payload
+    event: {key: iw_deobfuscate, exe: /usr/bin/xxd, euid: "1000"}
+true_negatives:
+  - description: chmod on the permission key
+    event: {key: iw_permmod, exe: /usr/bin/chmod, euid: "1000"}

@@ -1,0 +1,102 @@
+sequences:
+  - description: 20 kills in 38 s from one binary
+    expect_match: true
+    events:
+      - {offset: 0, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 2, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 4, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 6, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 8, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 10, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 12, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 14, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 16, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 18, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 20, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 22, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 24, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 26, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 28, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 30, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 32, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 34, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 36, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 38, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+  - description: 19 kills is one short of the threshold
+    expect_match: false
+    events:
+      - {offset: 0, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 1, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 2, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 3, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 4, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 5, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 6, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 7, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 8, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 9, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 10, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 11, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 12, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 13, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 14, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 15, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 16, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 17, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 18, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+  - description: 20 kills spread over 95 s never has 20 inside 60 s
+    expect_match: false
+    events:
+      - {offset: 0, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 5, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 10, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 15, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 20, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 25, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 30, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 35, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 40, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 45, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 50, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 55, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 60, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 65, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 70, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 75, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 80, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 85, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 90, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+      - {offset: 95, event: {syscall: '129', exe: /tmp/akuma.arm7}}
+  - description: 30 kills split between two binaries (15 each, group-by exe)
+    expect_match: false
+    events:
+      - {offset: 0, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 1, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 2, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 3, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 4, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 5, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 6, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 7, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 8, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 9, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 10, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 11, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 12, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 13, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 14, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 15, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 16, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 17, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 18, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 19, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 20, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 21, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 22, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 23, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 24, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 25, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 26, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 27, event: {syscall: '129', exe: /tmp/a}}
+      - {offset: 28, event: {syscall: '129', exe: /tmp/b}}
+      - {offset: 29, event: {syscall: '129', exe: /tmp/a}}

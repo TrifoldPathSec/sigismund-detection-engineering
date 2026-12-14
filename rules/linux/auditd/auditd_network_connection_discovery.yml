@@ -1,0 +1,27 @@
+title: Network Connection Discovery Tool Executed
+name: auditd_network_connection_discovery
+id: df436a8c-f37a-466e-8d7b-df154df5a070
+status: test
+description: |
+  ss, netstat or lsof executed to list connections and listening sockets.
+  Ported from iron-warriors rule 101003. Needs audit key iw_disc_network (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1049/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.discovery
+  - attack.t1049
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_disc_network
+  condition: selection
+falsepositives:
+  - Administrators troubleshooting connectivity
+level: low
+wazuh:
+  id: 101112
+  description: network connection discovery, $(audit.exe)

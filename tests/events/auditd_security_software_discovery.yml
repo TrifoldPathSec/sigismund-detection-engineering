@@ -1,0 +1,6 @@
+true_positives:
+  - description: which auditctl
+    event: {key: iw_disc_security, exe: /usr/bin/which, euid: "1000"}
+true_negatives:
+  - description: uname on another key
+    event: {key: iw_disc_system, exe: /usr/bin/uname, euid: "1000"}

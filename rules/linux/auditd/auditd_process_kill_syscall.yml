@@ -1,0 +1,33 @@
+title: Process Kill Syscall by the Watched User
+name: auditd_process_kill_syscall
+id: 89712387-7900-4595-b71e-837267545b6b
+status: test
+description: |
+  kill/tkill/tgkill called (syscalls 129/130/131 on aarch64). This is telemetry at level 3:
+  on its own it means nothing, and it feeds auditd_process_kill_burst. Wazuh's decoder leaves
+  audit.key empty for kill events, so this matches the syscall number instead. The audit rule
+  (mal_proc) only covers the detonation user, which keeps it scoped.
+  Ported from white-scars rule 100909.
+references:
+  - https://attack.mitre.org/techniques/T1489/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.impact
+  - attack.t1489
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    syscall:  # quoted: auditd values are strings, and Sigma 129 != '129'
+      - '129'
+      - '130'
+      - '131'
+  condition: selection
+falsepositives:
+  - Any process sending signals (shells, job control)
+level: informational
+wazuh:
+  id: 101126
+  description: watched user kill() syscall by $(audit.exe)

@@ -1,0 +1,28 @@
+title: System Information Discovery Tool Executed
+name: auditd_system_info_discovery
+id: 0526217a-3247-4d3b-b237-5b36c020cfc8
+status: test
+description: |
+  uname, hostname, hostnamectl, lsb_release, lscpu or dmidecode executed. First thing most post-exploitation scripts run to fingerprint the host.
+  Ported from iron-warriors rule 101001. Needs audit key iw_disc_system (telemetry/auditd).
+references:
+  - https://attack.mitre.org/techniques/T1082/
+author: "@alex_mh (TrifoldPathSec)"
+date: 2026-12-13
+tags:
+  - attack.discovery
+  - attack.t1082
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: iw_disc_system
+  condition: selection
+falsepositives:
+  - Administrators
+  - Monitoring agents and inventory scripts
+level: low
+wazuh:
+  id: 101110
+  description: system information discovery, $(audit.exe)

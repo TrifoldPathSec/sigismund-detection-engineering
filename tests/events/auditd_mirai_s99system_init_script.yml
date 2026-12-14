@@ -1,0 +1,8 @@
+true_positives:
+  - description: S99system dropped in /etc/init.d
+    event: {key: mal_persist, exe: /tmp/mirai, name: /etc/init.d/S99system, syscall: '56', success: 'yes'}
+true_negatives:
+  - description: removal of S99system (unlinkat)
+    event: {key: mal_persist, exe: /usr/bin/rm, name: /etc/init.d/S99system, syscall: '35', success: 'yes'}
+  - description: a legitimate S99 script with another name
+    event: {key: mal_persist, exe: /usr/bin/dpkg, name: /etc/init.d/S99systemd-helper, syscall: '56', success: 'yes'}

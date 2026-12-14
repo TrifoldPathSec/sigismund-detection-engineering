@@ -1,0 +1,6 @@
+true_positives:
+  - description: line appended to rc.local
+    event: {key: mal_persist, exe: /usr/bin/bash, name: /etc/rc.local, success: 'yes'}
+true_negatives:
+  - description: a backup copy, not rc.local itself
+    event: {key: mal_persist, exe: /usr/bin/cp, name: /etc/rc.local.bak, success: 'yes'}

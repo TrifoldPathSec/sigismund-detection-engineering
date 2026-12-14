@@ -1,0 +1,9 @@
+# netwatch JSON events, as kor-phaeron's parser writes them (nested dns object)
+true_positives:
+  - description: lookup of a generated-looking domain fails
+    event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: xkqzhd81aa.com, qtype: A, rcode: NXDomain}}
+true_negatives:
+  - description: successful lookup
+    event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: github.com, qtype: A, rcode: NoError}}
+  - description: query with no response
+    event: {integration: netwatch, event_type: dns, srcip: 192.168.64.5, dns: {queryname: slow.example, qtype: A, rcode: NoResponse}}
