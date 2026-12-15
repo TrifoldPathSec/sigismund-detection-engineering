@@ -65,12 +65,18 @@ JSON_STATIC_FIELDS = {
 
 # Per-logsource backend settings, keyed by Sigma (category, product, service).
 #   if_sid      the Wazuh rule the custom rules hang off (must already be loaded)
+#   intercepts  built-in LEVEL-0 rules under if_sid that would swallow our events: Wazuh
+#               tries level-0 children before all others (rules.c stores level 0 as 99),
+#               so our rules are also hung off each one. {rule id: (Sigma field, regex)}
 #   fields      Sigma field -> Wazuh field; None = same name (JSON decoder)
 #   same        group-by fields that map to a dedicated Wazuh element, not <same_field>
 LOGSOURCES: dict[tuple, dict] = {
     (None, "linux", "auditd"): {
         # 80700: Wazuh's built-in "auditd messages grouped" rule (ruleset 0365-auditd).
         "if_sid": "80700",
+        # 92600 (0850-audit_rules, level 0): any audit.exe containing "python". Measured in
+        # CI: without this, a python process editing a shell profile raised nothing.
+        "intercepts": {"92600": ("exe", r"python")},
         "fields": {
             "type": "audit.type",
             "key": "audit.key",
@@ -323,7 +329,7 @@ def compile_detection(lr: LoadedRule, by_stem: dict[str, LoadedRule]) -> list[Wa
             raise ConversionError("wazuh.parent must have the same logsource")
         if_sid = [str(i) for i in parent.wazuh_ids]
     else:
-        if_sid = [cfg["if_sid"]]
+        if_sid = [cfg["if_sid"], *cfg.get("intercepts", {})]
     out = []
     for rule_id, conj in zip(ids, dnf):
         fields = [
@@ -435,7 +441,8 @@ HEADER = """
   Author: @alex_mh (TrifoldPathSec)
   Rule ids 101100-101199 are reserved for sigismund.
   Depends on parent rules already on the manager: 80700 (Wazuh auditd),
-  100700 (sharrowkyn-phishing-analyzer), 100800 (kor-phaeron-netwatch).
+  100700 (sharrowkyn-phishing-analyzer), 100800 (kor-phaeron-netwatch). auditd rules also
+  hang off 92600 (Wazuh, level 0, python), which Wazuh tries before any of ours.
 """
 
 
@@ -503,7 +510,8 @@ class WazuhSim:
 
     * an event whose logsource matches a rule's base parent enters at that parent
     * at each step the children of the current rule, correlations attached to it
-      included, are tried HIGHEST LEVEL FIRST (file order breaks ties); the first whose
+      included, are tried LEVEL 0 FIRST, then highest level first (load order breaks
+      ties: rules.c stores level 0 as 99 and sorts children by level); the first whose
       fields (and, for a correlation, whose history condition) match is taken
     * a correlation has no children: taking one ends the walk
     * a <field>, negated or not, never matches when the event lacks that field
@@ -567,7 +575,7 @@ class WazuhSim:
             if w.id not in seen:
                 seen.add(w.id)
                 unique.append(w)
-        return sorted(unique, key=lambda w: -w.level)  # stable sort: higher level first
+        return sorted(unique, key=lambda w: -(99 if w.level == 0 else w.level))  # stable
 
     def _matches(self, w: WazuhRule, event: dict, t: float) -> bool:
         if not self._fields_match(w, event):
@@ -575,7 +583,12 @@ class WazuhSim:
         return not w.is_correlation or self._correlation_fires(w, t, event)
 
     def process(self, event: dict, logsource: tuple, t: float) -> WazuhRule | None:
-        roots = sorted({cfg["if_sid"] for key, cfg in LOGSOURCES.items() if key == logsource})
+        cfg = LOGSOURCES[logsource]
+        roots = [cfg["if_sid"]]
+        for sid, (field, rx) in cfg.get("intercepts", {}).items():
+            v = get_path(event, field)  # a built-in level-0 rule takes the event first
+            if v is not None and re.search(rx, str(v)):
+                roots = [sid]
         current: WazuhRule | None = None
         candidates = self._candidates(roots)
         while candidates:

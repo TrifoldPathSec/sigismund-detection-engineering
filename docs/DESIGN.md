@@ -110,20 +110,34 @@ parent, and breaking the group stamping each make the suite fail.
 - it compares types strictly (`35 != "35"`), and auditd values are strings, so numbers
   from string fields are quoted in rules and the `number_as_string` validator is off.
 
-## Open questions (phase 3, `wazuh-logtest`)
+## What real Wazuh does (measured in CI)
 
-The simulator encodes these assumptions:
+Phase 3 runs every test event through a real `wazuh/wazuh-manager:4.14.9` with
+`wazuh-logtest`, plus probe rules (`ci/wazuh/probe_rules.xml`, ids 101190–101199) that
+answer the questions the simulator used to assume. The answers are printed in each CI
+run's report.
 
-1. **`negate="yes"` on a missing field** is treated as no match. Sigma's `not filter` is
-   true when the field is missing. Current test events always carry the negated field.
-2. **`frequency="N"`** fires when the current event makes N matches inside the window.
-   OSSEC historically had an off-by-one here.
-3. **`if_matched_group` without `if_sid`** attaches the frequency rule under every rule in
-   that group. The sharrowkyn original (100715) relies on the same behaviour.
-4. **Only the final alert is remembered** for `if_matched_*`, not every rule the event
-   passed through on the way down.
-5. **`type="pcre2"`** on `<field>`, including lookaheads, loads on 4.14.
-6. **Sibling order is file order.**
+1. **`negate="yes"` on a missing field does not match.** Sigma's `not filter` is true
+   when the field is missing, so the two disagree there. Test events always carry the
+   negated field.
+2. **`frequency="N"` fires on the Nth matching event** in the window: no off-by-one.
+3. **`if_matched_group` without `if_sid`** attaches a frequency rule to every rule in the
+   group, as the sharrowkyn original (100715) relies on.
+4. **Only the final alert counts** for `if_matched_group`. An event that ends at a child
+   rule is not counted for the parent's group, so groups are stamped on descendants.
+5. **`type="pcre2"` with lookaheads loads and matches** on 4.14.
+6. **Sibling order is not file order.** `rules.c` stores level 0 as 99 and sorts children
+   by level when it loads them, so the order is: **level-0 rules first**, then the highest
+   level, and load order only breaks ties. The simulator now does the same.
+
+Item 6 caused the one real miss. Wazuh's built-in **92600** (`0850-audit_rules.xml`,
+level 0) matches any `audit.exe` containing "python" and sits under 80700 next to our
+rules. Being level 0, it is tried first and takes the event, so a python process writing
+a shell profile raised **no alert**, on CI and on the live lab alike. Every base auditd
+rule is now also a child of 92600 (`<if_sid>80700, 92600</if_sid>`), which makes the
+event reach it either way. 92600 is the only built-in level-0 rule under 80700 in 4.14.9.
+Its own child 92601 (level 6, a `.py` run from `/tmp`) still comes before our rules of
+level 6 and below. Our test events can't trigger that, but a live event could.
 
 ## Rule id ranges in the lab
 

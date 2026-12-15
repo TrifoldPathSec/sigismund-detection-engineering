@@ -4,11 +4,12 @@
   Author: @alex_mh (TrifoldPathSec)
   Rule ids 101100-101199 are reserved for sigismund.
   Depends on parent rules already on the manager: 80700 (Wazuh auditd),
-  100700 (sharrowkyn-phishing-analyzer), 100800 (kor-phaeron-netwatch).
+  100700 (sharrowkyn-phishing-analyzer), 100800 (kor-phaeron-netwatch). auditd rules also
+  hang off 92600 (Wazuh, level 0, python), which Wazuh tries before any of ours.
 -->
 <group name="sigismund,sigma,">
   <rule id="101100" level="8">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_cred_shadow$)</field>
     <field name="audit.exe" type="pcre2">(?i:^.*/cat$)|(?i:^.*/less$)|(?i:^.*/more$)|(?i:^.*/head$)|(?i:^.*/tail$)|(?i:^.*/cp$)|(?i:^.*/dd$)|(?i:^.*/sort$)|(?i:^.*/awk$)|(?i:^.*/sed$)|(?i:^.*/grep$)|(?i:^.*/strings$)|(?i:^.*/vi$)|(?i:^.*/vim$)|(?i:^.*/nano$)|(?i:^.*/cut$)|(?i:^.*/xxd$)</field>
     <description>sigismund: credential file $(audit.file.name) read by $(audit.exe)</description>
@@ -19,7 +20,7 @@
     <!-- sigma id 5be08fee-9517-4f52-a377-8ed95f08440b | auditd_shadow_read_by_file_tool.yml -->
   </rule>
   <rule id="101101" level="8">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_cred_sshkey$)</field>
     <field name="audit.exe" type="pcre2">(?i:^.*/cat$)|(?i:^.*/less$)|(?i:^.*/more$)|(?i:^.*/head$)|(?i:^.*/tail$)|(?i:^.*/cp$)|(?i:^.*/dd$)|(?i:^.*/sort$)|(?i:^.*/awk$)|(?i:^.*/sed$)|(?i:^.*/grep$)|(?i:^.*/strings$)|(?i:^.*/vi$)|(?i:^.*/vim$)|(?i:^.*/nano$)|(?i:^.*/scp$)|(?i:^.*/tar$)</field>
     <description>sigismund: private key material read by $(audit.exe)</description>
@@ -30,7 +31,7 @@
     <!-- sigma id 1e0c3948-bfe7-4e7f-b09a-337c81997232 | auditd_ssh_private_key_read.yml -->
   </rule>
   <rule id="101102" level="10">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_log_clear$)</field>
     <field name="audit.exe" type="pcre2" negate="yes">(?:rsyslogd$|/systemd$|systemd-journald$|logrotate$)</field>
     <description>sigismund: system log $(audit.file.name) opened for write/cleared by $(audit.exe)</description>
@@ -41,7 +42,7 @@
     <!-- sigma id 14cae270-916e-4339-b0f2-e4e874d1702c | auditd_system_log_cleared.yml -->
   </rule>
   <rule id="101103" level="10">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_audit_tamper$)</field>
     <description>sigismund: audit subsystem tampering, $(audit.exe) touched the audit config/tooling</description>
     <mitre>
@@ -52,7 +53,7 @@
     <!-- sigma id e06d902e-6c2f-4c89-9813-04445ac208ca | auditd_audit_subsystem_tamper.yml -->
   </rule>
   <rule id="101104" level="8">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_hist_clear$)</field>
     <description>sigismund: shell history file written/cleared by $(audit.exe)</description>
     <mitre>
@@ -62,7 +63,7 @@
     <!-- sigma id 1976c256-e130-465f-94e6-5e579eb1750c | auditd_shell_history_cleared.yml -->
   </rule>
   <rule id="101105" level="8">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_persist_sshkey$)</field>
     <description>sigismund: SSH authorized_keys modified by $(audit.exe)</description>
     <mitre>
@@ -72,7 +73,7 @@
     <!-- sigma id beaa79b2-7bf1-4297-b67e-5f36b762386b | auditd_ssh_authorized_keys_modified.yml -->
   </rule>
   <rule id="101106" level="7">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_persist_shellcfg$)</field>
     <field name="audit.exe" type="pcre2" negate="yes">(?i:^.*/dpkg$)|(?i:^.*/apt$)|(?i:^.*/unattended-upgrade$)</field>
     <description>sigismund: Shell Profile or Login Script Modified</description>
@@ -83,7 +84,7 @@
     <!-- sigma id e793a8ae-3190-4701-ad61-18fbb46e09f7 | auditd_shell_profile_modified.yml -->
   </rule>
   <rule id="101107" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_disc_account$)</field>
     <description>sigismund: local account discovery, $(audit.exe) run by uid $(audit.euid)</description>
     <mitre>
@@ -93,7 +94,7 @@
     <!-- sigma id 2f0fddff-ac07-40f4-95b7-447e4f9c80f2 | auditd_local_account_discovery.yml -->
   </rule>
   <rule id="101108" level="10">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^mal_exec$)</field>
     <field name="audit.exe" type="pcre2">(?i:^/tmp/.*$)|(?i:^/dev/shm/.*$)|(?i:^/var/tmp/.*$)|(?i:^/run/shm/.*$)|(?i:^.*/\.local/bin/.*$)</field>
     <description>sigismund: binary executed from a world-writable or user dir, $(audit.exe)</description>
@@ -105,7 +106,7 @@
     <!-- sigma id 0ce43f55-1e3b-445a-b510-1bf6ea406bdd | auditd_exec_from_writable_dir.yml -->
   </rule>
   <rule id="101110" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_disc_system$)</field>
     <description>sigismund: system information discovery, $(audit.exe)</description>
     <mitre>
@@ -115,7 +116,7 @@
     <!-- sigma id 0526217a-3247-4d3b-b237-5b36c020cfc8 | auditd_system_info_discovery.yml -->
   </rule>
   <rule id="101111" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_disc_process$)</field>
     <description>sigismund: process discovery, $(audit.exe)</description>
     <mitre>
@@ -125,7 +126,7 @@
     <!-- sigma id cca4b1dc-1eb7-4fce-af1c-69ec78df847c | auditd_process_discovery.yml -->
   </rule>
   <rule id="101112" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_disc_network$)</field>
     <description>sigismund: network connection discovery, $(audit.exe)</description>
     <mitre>
@@ -135,7 +136,7 @@
     <!-- sigma id df436a8c-f37a-466e-8d7b-df154df5a070 | auditd_network_connection_discovery.yml -->
   </rule>
   <rule id="101113" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_disc_files$)</field>
     <description>sigismund: file and directory discovery, $(audit.exe)</description>
     <mitre>
@@ -145,7 +146,7 @@
     <!-- sigma id f41d04c6-424e-4f54-bbc0-4013c7287d27 | auditd_file_directory_discovery.yml -->
   </rule>
   <rule id="101114" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_disc_security$)</field>
     <description>sigismund: security software discovery, $(audit.exe)</description>
     <mitre>
@@ -155,7 +156,7 @@
     <!-- sigma id a5c2747f-7319-4631-832a-282e5ae9803d | auditd_security_software_discovery.yml -->
   </rule>
   <rule id="101115" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_deobfuscate$)</field>
     <description>sigismund: deobfuscate/decode via $(audit.exe)</description>
     <mitre>
@@ -165,7 +166,7 @@
     <!-- sigma id 58e735c2-08b9-48c5-9203-ee42006fbc3a | auditd_deobfuscate_decode.yml -->
   </rule>
   <rule id="101116" level="6">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_permmod$)</field>
     <description>sigismund: file permission/attribute modification via $(audit.exe)</description>
     <mitre>
@@ -175,7 +176,7 @@
     <!-- sigma id 11b64a6c-b116-4a77-86b3-c0059d1bd284 | auditd_file_permission_modification.yml -->
   </rule>
   <rule id="101117" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^iw_archive$)</field>
     <description>sigismund: data staged into an archive via $(audit.exe)</description>
     <mitre>
@@ -185,7 +186,7 @@
     <!-- sigma id 555e66a1-5fcf-4dd6-bdbe-c02c11836ca5 | auditd_data_archived.yml -->
   </rule>
   <rule id="101118" level="5">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^mal_persist$)</field>
     <description>sigismund: write to an autostart location ($(audit.directory.name) $(audit.file.name)) by $(audit.exe)</description>
     <mitre>
@@ -196,7 +197,7 @@
     <!-- sigma id 018d9024-c3e8-436b-9ab5-bde7d61bb57c | auditd_autostart_location_write.yml -->
   </rule>
   <rule id="101125" level="8">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.key" type="pcre2">(?i:^mal_exec$)</field>
     <field name="audit.command" type="pcre2">(?i:^systemctl$)|(?i:^nvram$)|(?i:^busybox$)</field>
     <field name="audit.exe" type="pcre2" negate="yes">(?:^(/tmp/|/dev/shm/|/var/tmp/|/run/shm/)|/\.local/bin/)</field>
@@ -209,7 +210,7 @@
     <!-- sigma id 2c30ee29-1331-4537-9876-97fc25d96eef | auditd_bot_helper_executed.yml -->
   </rule>
   <rule id="101126" level="3">
-    <if_sid>80700</if_sid>
+    <if_sid>80700, 92600</if_sid>
     <field name="audit.syscall" type="pcre2">(?i:^129$)|(?i:^130$)|(?i:^131$)</field>
     <description>sigismund: watched user kill() syscall by $(audit.exe)</description>
     <mitre>

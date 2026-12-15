@@ -117,6 +117,9 @@ def probe_cases() -> list[dict]:
         _probe("sibling_order",
                "Two siblings both match: does the first in the file win, or the higher level?",
                [a({"key": "sg_probe_order", "exe": "/usr/bin/true"}, 9030)]),
+        _probe("level_zero_first",
+               "A level-0 sibling and a level-12 one listed before it both match: which wins?",
+               [a({"key": "sg_probe_zero", "exe": "/usr/bin/true"}, 9040)]),
     ]
 
 
@@ -151,6 +154,11 @@ PROBE_ANSWERS = {
     "sibling_order": lambda ids: (
         "file order: the first matching sibling wins, even at a lower level" if ids[0] == 101196
         else "level: the higher-level sibling wins" if ids[0] == 101197
+        else f"unexpected alert {ids[0]}"),
+    "level_zero_first": lambda ids: (
+        "level 0 first: a level-0 rule is tried before every other sibling, so a built-in "
+        "level-0 rule can swallow events meant for ours" if ids[0] == 101198
+        else "level order: the level-12 sibling wins; level 0 is not special" if ids[0] == 101199
         else f"unexpected alert {ids[0]}"),
 }
 

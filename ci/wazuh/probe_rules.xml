@@ -54,4 +54,16 @@
     <description>probe: second sibling, higher level</description>
   </rule>
 
+  <!-- Q7: a level-0 sibling vs a high-level one listed BEFORE it in the file -->
+  <rule id="101199" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^sg_probe_zero$</field>
+    <description>probe: high-level sibling, first in file</description>
+  </rule>
+  <rule id="101198" level="0">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^sg_probe_zero$</field>
+    <description>probe: level-0 sibling, last in file</description>
+  </rule>
+
 </group>

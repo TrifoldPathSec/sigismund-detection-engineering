@@ -126,3 +126,22 @@ def test_same_field_twice_becomes_lookaheads():
     assert simulate([el], lr, {"name": "/etc/systemd/system/nginx.service"})
     assert not simulate([el], lr, {"name": "/etc/systemd/system/my-helper.service"})
     assert not simulate([el], lr, {"name": "/etc/cron.d/job"})
+
+
+def test_auditd_base_rules_also_hang_off_builtin_level0_python_rule():
+    # Wazuh tries level-0 children first, and built-in 92600 (level 0) takes every event
+    # whose exe contains "python"; a rule under 80700 alone never saw those (CI, run 4).
+    [el] = convert_rule(make("""\
+        sel: {key: k}
+        condition: sel
+        """))
+    assert el.if_sid == ["80700", "92600"]
+    assert simulate([el], make("sel: {key: k}\ncondition: sel\n"), {"key": "k", "exe": "/usr/bin/python3.12"})
+
+
+def test_simulator_tries_level_zero_sibling_first():
+    hi, zero = convert_rule(make("sel: {key: k}\ncondition: sel\n", "wazuh: {id: 101198}"))[0], \
+        convert_rule(make("sel: {key: k}\ncondition: sel\n", "wazuh: {id: 101199}"))[0]
+    hi.level, zero.level = 12, 0
+    got = WazuhSim([hi, zero]).process({"key": "k", "exe": "/usr/bin/true"}, AUDITD, 0.0)
+    assert got.id == 101199  # the level-0 rule, although it comes second
