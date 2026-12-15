@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 
 from sigismund.loader import LoadedRule, load_rules
-from sigismund.raw import render
+from sigismund.raw import as_received, render
 from sigismund.wazuh import WazuhSim, build, descendants, referenced
 
 SIGISMUND_IDS = range(101100, 101190)  # 101190-101199: CI-only probe rules
@@ -47,7 +47,7 @@ def detection_cases(rules, compiled) -> list[dict]:
             continue
         for n, case in enumerate(lr.tests):
             serial += 1
-            sim = WazuhSim(compiled).process(case.event, lr.logsource_key, 0.0)
+            sim = WazuhSim(compiled).process(as_received(lr.logsource_key, case.event), lr.logsource_key, 0.0)
             out.append({
                 "id": f"{lr.stem}#{n}",
                 "kind": "detection",
@@ -75,7 +75,7 @@ def correlation_cases(rules, compiled) -> list[dict]:
                 serial += 1
                 ls = step.logsource or referenced(lr, rules)[0].logsource_key
                 events.append(render(ls, step.event, serial))
-                a = sim.process(step.event, ls, step.offset)
+                a = sim.process(as_received(ls, step.event), ls, step.offset)
                 simulated.append(a.id if a else None)
             case = {
                 "id": f"{lr.stem}#seq{n}",
@@ -188,8 +188,10 @@ def report(cases_path: Path, results_path: Path) -> int:
             if fired != c["expect_match"]:
                 problems.append(f"correlation {'did not fire' if c['expect_match'] else 'fired'}; alerts {got}")
         if problems:
+            raw = [f"{o.get('rule_id')} (level {o.get('level')}: {o.get('description')})" for o in r["outputs"]]
             decoded = r["outputs"][0].get("decoded") if r["outputs"] else None
-            failures.append(f"{cid} ({c['description']}): " + "; ".join(problems) + f"\n      decoded: {decoded}")
+            failures.append(f"{cid} ({c['description']}): " + "; ".join(problems)
+                            + f"\n      real Wazuh rule per event: {raw}\n      decoded: {decoded}")
         else:
             passed += 1
 

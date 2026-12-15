@@ -55,6 +55,17 @@ def _audit_line(ev: dict, serial: int, with_cwd: bool = True) -> str:
     return " ".join(rec)
 
 
+def as_received(logsource: tuple, event: dict) -> dict:
+    """The event as Wazuh will decode it from the rendered line: auditd defaults filled in,
+    so the simulator judges exactly what logtest is sent."""
+    if (logsource[1], logsource[2]) == ("linux", "auditd"):
+        out = {**DEFAULTS, **{k: str(v) for k, v in event.items()}}
+        out.setdefault("comm", posixpath.basename(out.get("exe", "/usr/bin/true"))[:15])
+        out.setdefault("key", "null")
+        return out
+    return event
+
+
 def render(logsource: tuple, event: dict, serial: int = 1, **opts) -> dict:
     """-> {"event": raw line, "log_format": ..., "location": ...} for the logtest API."""
     product, service = logsource[1], logsource[2]

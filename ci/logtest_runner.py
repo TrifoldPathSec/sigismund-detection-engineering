@@ -60,6 +60,7 @@ def summarize(data: dict) -> dict:
     return {
         "rule_id": rule.get("id"),
         "level": rule.get("level"),
+        "description": rule.get("description"),
         "alert": data.get("alert"),
         "decoder": (out.get("decoder") or {}).get("name"),
         "decoded": decoded.get("audit") or decoded,

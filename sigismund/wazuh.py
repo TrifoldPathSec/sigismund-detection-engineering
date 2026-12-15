@@ -25,8 +25,7 @@ Correlation rules (Sigma correlations)
                   earlier one), exactly two rules
   Wazuh only remembers the FINAL alert of past events, so a referenced rule's group is
   stamped on it and on all its descendants: an event that ends deeper in the tree still
-  counts. Correlations are emitted after every detection rule, so at each level the
-  specific children are checked before them.
+  counts (measured: Wazuh does not count an event for its parent's group otherwise).
 
 Unsupported on purpose (the build fails instead of emitting a near-miss rule): keyword
 detections, null/exists checks, CIDR, field references, Wazuh static fields (srcip, dstport...) in matches, and value-aggregating
@@ -503,11 +502,16 @@ class WazuhSim:
     """Evaluate compiled rules the way analysisd walks its rule tree.
 
     * an event whose logsource matches a rule's base parent enters at that parent
-    * at each level the first child (in file order) whose fields all match is taken
-    * at the final rule, attached correlations are checked (in file order)
-    * the alert is the final rule; only final alerts are remembered for correlations
+    * at each step the children of the current rule, correlations attached to it
+      included, are tried HIGHEST LEVEL FIRST (file order breaks ties); the first whose
+      fields (and, for a correlation, whose history condition) match is taken
+    * a correlation has no children: taking one ends the walk
+    * a <field>, negated or not, never matches when the event lacks that field
+    * the alert is the final rule; only final alerts (and their own groups) are
+      remembered for if_matched_group, and frequency="N" fires on the Nth event
 
-    Assumptions to confirm with wazuh-logtest are listed in docs/DESIGN.md.
+    Every one of these was measured against wazuh-manager 4.14.9 with the probe rules in
+    ci/wazuh/probe_rules.xml (see docs/DESIGN.md, "What real Wazuh does").
     """
 
     def __init__(self, compiled: list[WazuhRule]):
@@ -555,20 +559,33 @@ class WazuhSim:
             return len(window) + 1 >= w.frequency  # +1: the current event
         return len(window) >= 1
 
+    def _candidates(self, parent_ids: list[str]) -> list[WazuhRule]:
+        found = [w for sid in parent_ids for w in self.children.get(sid, [])]
+        found += [w for sid in parent_ids for w in self.attached.get(int(sid), [])]
+        seen, unique = set(), []
+        for w in found:  # dedupe, keeping file order for ties
+            if w.id not in seen:
+                seen.add(w.id)
+                unique.append(w)
+        return sorted(unique, key=lambda w: -w.level)  # stable sort: higher level first
+
+    def _matches(self, w: WazuhRule, event: dict, t: float) -> bool:
+        if not self._fields_match(w, event):
+            return False
+        return not w.is_correlation or self._correlation_fires(w, t, event)
+
     def process(self, event: dict, logsource: tuple, t: float) -> WazuhRule | None:
-        roots = {cfg["if_sid"] for key, cfg in LOGSOURCES.items() if key == logsource}
+        roots = sorted({cfg["if_sid"] for key, cfg in LOGSOURCES.items() if key == logsource})
         current: WazuhRule | None = None
-        level_children = [w for sid in roots for w in self.children.get(sid, [])]
-        while True:
-            nxt = next((w for w in level_children if self._fields_match(w, event)), None)
+        candidates = self._candidates(roots)
+        while candidates:
+            nxt = next((w for w in candidates if self._matches(w, event, t)), None)
             if nxt is None:
                 break
             current = nxt
-            level_children = self.children.get(str(current.id), [])
+            if current.is_correlation:
+                break
+            candidates = self._candidates([str(current.id)])
         if current is not None:
-            for corr in self.attached.get(current.id, []):
-                if self._correlation_fires(corr, t, event):
-                    current = corr
-                    break
             self.history.append((t, current, event))
         return current
